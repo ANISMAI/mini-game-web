@@ -268,10 +268,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="turn">Pusingkan phone menegak</div>
 <script>window.MG_WEB=!(window.chrome&&chrome.webview||location.search==='?app');if(MG_WEB)document.documentElement.classList.add('web')</script>
 <script src="cara.js?v=29"></script>
-<script src="battle.js?v=36"></script>
+<!-- Satu papan Battle untuk semua: isi link /exec Battle di sini, dan kotak link hilang dari borang -->
+<script>window.TIM_URL='https://script.google.com/macros/s/AKfycby4IwraZB7KVs1hOuZ7srUQ7od0AYG4QcvGkgbEGionO6xCcjm3mA1mmSptzCccvfX1hQ/exec'</script>
+<script src="battle.js?v=37"></script>
 <script>
 {
-const $=i=>document.getElementById(i),send=m=>window.chrome?.webview?.postMessage(m),V=70;
+const $=i=>document.getElementById(i),send=m=>window.chrome?.webview?.postMessage(m),V=74;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},nf=n=>n.toLocaleString('en-US');
 const bg=c=>`<path d="M0 0h64v64H0z" fill="${c}"/>`;
 const best=k=>()=>{const n=read('hp-'+k+'-best');return n?['Skor terbaik',nf(n)]:0};
@@ -345,25 +347,31 @@ function kedai(g){
   g.innerHTML=`<div class="mk bt sr" tabindex="-1"><h1>Shop</h1><div class="kd"><svg viewBox="0 0 64 64" style="border-radius:26px" aria-hidden="true">${KD.i}</svg><h2>Belum buka lagi</h2><p>Tapi kau dah boleh kumpul syiling dari sekarang!</p><div class="bl">${DUIT}${nf(dompet().n)}</div><ul><li>Menang puzzle, Dam, Pulau atau Password<b>5 - 20</b></li><li>Main Ular, 2048, blok atau bangunan<b>ikut skor</b></li><li>Siap gambar atau bilik baru<b>10 - 25</b></li><li>Menang tahap Poker<b>20 ke atas</b></li></ul><button class="go">Bagi cadangan</button></div></div>`;
   g.querySelector('.go').onclick=()=>{cur=null;open('cadangan',$('dk').querySelector('[data-a=cadangan]'))};
 }
-// Peti cadangan. Isi SARAN_URL dengan link /exec dari google-sheet/cadangan.gs. Selagi kosong, cadangan dihantar guna WhatsApp
-const SARAN_URL='';
+// Peti cadangan. Isi SARAN_URL dengan link /exec dari google-sheet/cadangan.gs. Selagi kosong atau tiada internet, cadangan beratur dalam hp-saran-q
+const SARAN_URL='https://script.google.com/macros/s/AKfycbxPV8BpzM1rdtnpRnGH0DLc7vNL1RGvRtyMehnjIU1N4StwRRDqZ1JKvMIow_tLg3LgnA/exec';
+let posing=null;
+const pos=()=>posing??=(async()=>{
+  for(const x of SARAN_URL?read('hp-saran-q')||[]:[]){
+    const c=new AbortController(),m=setTimeout(()=>c.abort(),20000);let ok=false;
+    try{const d=JSON.parse(await(await fetch(SARAN_URL,{method:'POST',body:JSON.stringify(x),signal:c.signal})).text());ok=d.ok===true||d.ralat==='kosong'}catch{}
+    clearTimeout(m);if(!ok)break;put('hp-saran-q',(read('hp-saran-q')||[]).filter(y=>y.id!==x.id));
+  }
+})().finally(()=>posing=null);
 function cadang(g){
   const d=read('hp-saran')||{},J=['Idea baru','Ada masalah','Lain-lain'],C=['Contoh: tambah game congkak','Contoh: dalam Ular, skor tak naik bila makan buah','Tulis apa-apa je'],e=t=>String(t||'').replace(/[<>&"]/g,c=>'&#'+c.charCodeAt(0)+';');
   g.innerHTML=`<div class="mk bt sr" tabindex="-1"><h1>Cadangan</h1><form class="bf"><h2>Apa yang patut kami tambah baik?</h2>
    <fieldset class="js" aria-label="Jenis">${J.map((j,i)=>`<label><input type="radio" name="sj" value="${i}" ${i===(d.j||0)?'checked':''}><span>${j}</span></label>`).join('')}</fieldset>
    <label for="st">Cerita sikit</label><textarea id="st" maxlength="500">${e(d.t)}</textarea><p class="bk"></p>
    <label for="sn">Nama (tak wajib)</label><input id="sn" maxlength="20" autocomplete="off" placeholder="Boleh kosongkan" value="${e(d.n??tim.nama())}">
-   <p class="er2" role="alert"></p><button class="go">${SARAN_URL?'Hantar':'Hantar guna WhatsApp'}</button></form></div>`;
+   <p class="er2" role="alert"></p><button class="go">Hantar</button></form></div>`;
   const F=g.querySelector('form'),T=F.querySelector('#st'),E=F.querySelector('.er2'),B=F.querySelector('.go'),j=()=>+F.querySelector('[name=sj]:checked').value,n=()=>F.querySelector('#sn').value.trim();
   const jaga=()=>{T.placeholder=C[j()];F.querySelector('.bk').textContent=T.value.length+'/500';put('hp-saran',{j:j(),t:T.value,n:n()})};F.oninput=()=>{E.textContent='';jaga()};jaga();
   F.onsubmit=async ev=>{
     ev.preventDefault();const t=T.value.trim();if(t.length<5){E.textContent='Tulis sikit cadangan kau dulu.';T.focus();return}
-    if(!SARAN_URL){window.open('https://wa.me/?text='+encodeURIComponent(`Cadangan Mini Game (${J[j()]})\n${t}${n()?'\nDari: '+n():''}\nVersi ${V}`),'_blank','noopener');return}
-    B.disabled=true;B.textContent='Menghantar...';const c=new AbortController(),m=setTimeout(()=>c.abort(),20000);let ok=false;
-    try{ok=JSON.parse(await(await fetch(SARAN_URL,{method:'POST',body:JSON.stringify({j:J[j()],t,n:n(),v:V}),signal:c.signal})).text()).ok===true}catch{}
-    clearTimeout(m);if(!ok){B.disabled=false;B.textContent='Hantar';E.textContent='Tak dapat hantar. Tulisan kau masih disimpan, cuba lagi sekejap.';return}
-    put('hp-saran',{n:n()});if(cur!==CG)return;
-    g.innerHTML=`<div class="mk bt sr" tabindex="-1"><h1>Cadangan</h1><div class="kd">${tim.muka(130)}<h2>Dah sampai!</h2><p>Terima kasih sebab tolong bagi game ni lagi best.</p><button class="go">Tulis lagi</button></div></div>`;g.querySelector('.go').onclick=()=>cadang(g);
+    B.disabled=true;B.textContent='Menghantar...';
+    const q=read('hp-saran-q')||[],id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);put('hp-saran-q',[...q,{id,j:J[j()],t,n:n(),v:V}].slice(-20));put('hp-saran',{n:n()});
+    await pos();const ok=!(read('hp-saran-q')||[]).some(x=>x.id===id);if(cur!==CG)return;
+    g.innerHTML=`<div class="mk bt sr" tabindex="-1"><h1>Cadangan</h1><div class="kd"><svg viewBox="0 0 64 64" style="border-radius:26px" aria-hidden="true">${CG.i}</svg><h2>${ok?'Dah sampai!':'Dah disimpan!'}</h2><p>${ok?'Terima kasih sebab tolong bagi game ni lagi best.':'Belum dapat dihantar sekarang. Nanti dia dihantar sendiri bila kau buka game ni lagi.'}</p><button class="go">Tulis lagi</button></div></div>`;g.querySelector('.go').onclick=()=>cadang(g);
   };
 }
 const inner=()=>$('game').firstChild?.contentWindow;
@@ -426,7 +434,7 @@ let intro=true;const lepas=[],nanti=f=>intro?lepas.push(f):f();
 // Berita battle keluar di home sahaja, tak kacau masa main
 let tt=0;tim.init(APPS,l=>nanti(()=>{if(cur)return;desk();$('to').innerHTML=ic(BT)+'<span></span>';$('to').lastChild.textContent=l[0]+(l.length>1?` Ada ${l.length-1} lagi berita.`:'');$('to').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('to').hidden=true,8000)}),()=>{$('to').innerHTML=ic(BT)+'<span>Kau dijemput masuk battle! Tekan sini untuk letak nama.</span>';$('to').hidden=false});
 $('to').onclick=()=>open('battle',$('to'));
-desk();tick();setInterval(tick,3000);
+desk();tick();setInterval(tick,3000);setTimeout(pos,6000);
 // Intro: icon terbang masuk, berlanggar, logo keluar. Tekan mana-mana untuk terus ke home
 {
   const I=$('in'),diam=read('hp-calm')===true||matchMedia('(prefers-reduced-motion:reduce)').matches,all=[...APPS,BT],R=Math.random,box=I.getBoundingClientRect(),W=box.width,H=box.height;let go=false,t1,t2,jalan=false,awal=-1e3;const kucing='<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#2b0d2e" stroke-width="3" stroke-linejoin="round"><path d="M9 7l14 10h18L55 7v29q0 20-23 20T9 36z" fill="#ff9d45"/></g><path d="M13 15l1 9 7-5zM51 15l-1 9-7-5z" fill="#ff9aa8"/><path d="M27 19v6M32 19v8M37 19v6" stroke="#d96f1e" stroke-width="3.400" stroke-linecap="round"/><g class="mt"><circle cx="22" cy="32" r="4.600" fill="#1d1a33"/><circle cx="42" cy="32" r="4.600" fill="#1d1a33"/><circle cx="23.500" cy="30.400" r="1.600" fill="#fff"/><circle cx="43.500" cy="30.400" r="1.600" fill="#fff"/></g><path d="M28.500 38h7L32 42z" fill="#e0476a"/></svg>';

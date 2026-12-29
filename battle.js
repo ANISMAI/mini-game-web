@@ -11,7 +11,7 @@ const nice=n=>String(n||'').replace(/[<>&"'`\\]/g,'').replace(/^[=+\-@\s]+/,'').
 const base=()=>window.WEB_URL||(window.MG_WEB?location.origin+location.pathname:'');
 const link=t=>{const m=/[#&]t=([\w-]{20,150})/.exec(t);return m?`https://script.google.com/macros/s/${m[1]}/exec`:''};
 const player=t=>{try{const m=/[#&]p=([\w-]+)/.exec(t);if(!m)return null;const d=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')))));return good(d.u)&&/^[a-z0-9]{12}$/.test(d.id)&&nice(d.n)?{u:d.u,id:d.id,n:nice(d.n),c:Math.min(7,Math.max(0,d.c|0))}:null}catch{return null}};
-const team=()=>{const m=/^https:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec$/.exec(url());return base()&&m?base()+'#t='+m[1]:url()};
+const team=()=>{if(window.TIM_URL&&base())return base();const m=/^https:\/\/script\.google\.com\/macros\/s\/([\w-]+)\/exec$/.exec(url());return base()&&m?base()+'#t='+m[1]:url()};
 const self=()=>{const{u,id,n,c}=get('');return base()+'#p='+btoa(unescape(encodeURIComponent(JSON.stringify({u:u||url(),id,n,c})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const wipe=(...k)=>k.forEach(k=>localStorage.removeItem('hp-tim'+k));
 function join(p){const me=get('');if(p.id===me?.id)return true;if(me?.n){if(!confirm(`Peranti ini guna nama "${me.n}". Tukar kepada "${p.n}"?`))return false;wipe('-m')}wipe('-r','-b');set('',p);return true}
@@ -83,9 +83,11 @@ const CC=[
 const face=(c,z=44)=>`<svg class="av" width="${z}" height="${z}" viewBox="0 0 64 64" stroke="#2a1a33" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${CC[c][1]}" stroke="none"/>${CC[c][2]}</svg>`;
 const crown='<svg class="cr" width="38" height="28" viewBox="0 0 38 28" aria-hidden="true"><path d="M4 25L1 7l9 6 9-12 9 12 9-6-3 18z" fill="#ffd84a" stroke="#2a1a33" stroke-width="2.400" stroke-linejoin="round"/></svg>';
 const line=(x,u)=>`<li class="${x.i===pub()?'me':''}"><b>${x.k}</b>${face(x.c,38)}<span>${esc(x.n)}${x.i===pub()?' <small>(kau)</small>':''}</span><strong>${nf(x.v)}<small> ${u}</small></strong></li>`;
+// Papan orang ramai boleh jadi panjang: tunjuk yang teratas, dan aku kalau di bawah
+const atas=(l,n=10)=>l.slice(0,n).concat(l.slice(n).filter(x=>x.i===pub()));
 const day=w=>{const[y,m,d]=w.split('-');return +d+' '+['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'][m-1]};
 function setup(){
-  const me=get('')||{};return`<div class="mk bt" tabindex="-1"><h1>Battle</h1><form class="bf" id="bf"><h2>${me.n?'Tukar nama':'Masuk battle team'}</h2>
+  const me=get('')||{};return`<div class="mk bt" tabindex="-1"><h1>Battle</h1><form class="bf" id="bf"><h2>${me.n?'Tukar nama':window.TIM_URL?'Masuk battle':'Masuk battle team'}</h2>
    ${window.TIM_URL?'':me.u&&!me.n&&!me.x?`<input id="bu" type="hidden" value="${esc(me.u)}">`:`<label for="bu">Link papan markah</label><input id="bu" autocomplete="off" spellcheck="false" placeholder="Tampal link dari team kau" value="${esc(me.u||'')}">`}
    <label for="bn">Nama samaran</label><input id="bn" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Contoh: Mat Kopi" value="${esc(me.n||'')}">
    <fieldset><legend>Pilih watak</legend>${CC.map((w,i)=>`<label><input type="radio" name="bc" value="${i}" ${i===(me.c||0)?'checked':''} aria-label="${w[0]}">${face(i,56)}</label>`).join('')}</fieldset>
@@ -97,14 +99,14 @@ function page(ic){
   const w=week(),r=rows(w),t=total(r),win=t.filter(x=>x.v>0),nol=t.filter(x=>!x.v),b=get('-b')||{l:[]},g=board(r,sel),h=champs(get('-r')||[]),lf=7-(new Date().getDay()+6)%7,p=[win[1],win[0],win[2]];
   return`<div class="mk bt" tabindex="-1"><div class="bh"><h1>Battle</h1><span>${lf===1?'Hari terakhir!':'Tinggal '+lf+' hari'}</span></div>${err?`<p class="er" role="status">${err}</p>`:''}
    <div class="pd">${p.map((x,i)=>`<div class="p${[2,1,3][i]}">${x?`${x.k===1?crown:''}${face(x.c,i===1?74:58)}<strong>${esc(x.n)}</strong><i><b>${x.k}</b>${x.v} mata</i>`:'<strong>Kosong</strong><i><b>?</b></i>'}</div>`).join('')}</div>
-   ${win.length>3?`<ol class="rk">${win.slice(3).map(x=>line(x,'mata')).join('')}</ol>`:''}
-   ${nol.length?`<div class="jn"><h3>${win.length?'Belum masuk ranking':'Dah masuk battle'}</h3><ul>${nol.map(x=>`<li class="${x.i===pub()?'me':''}">${face(x.c,34)}<span>${esc(x.n)}${x.i===pub()?' (kau)':''}</span></li>`).join('')}</ul></div>`:''}
+   ${win.length>3?`<ol class="rk">${atas(win).slice(3).map(x=>line(x,'mata')).join('')}</ol>`:''}
+   ${nol.length?`<div class="jn"><h3>${win.length?'Belum masuk ranking':'Dah masuk battle'}</h3><ul>${atas([...nol].sort((a,b)=>(b.i===pub())-(a.i===pub())),8).map(x=>`<li class="${x.i===pub()?'me':''}">${face(x.c,34)}<span>${esc(x.n)}${x.i===pub()?' (kau)':''}</span></li>`).join('')}${nol.length>8?`<li><span>+${nol.length-8} lagi</span></li>`:''}</ul></div>`:''}
    <p class="nt">Setiap game: nombor 1 dapat 3 mata, nombor 2 dapat 2, nombor 3 dapat 1.</p>
    ${b.l.length?`<h2>Berita panas</h2><ul class="nw">${b.l.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
    <h2>Ranking game</h2><div class="gs" id="gs">${GM.map(k=>`<button data-g="${k}" aria-label="${name(k)}" aria-pressed="${k===sel}">${ic(apps.find(a=>a.id===k))}</button>`).join('')}</div>
-   <div class="gb"><h3>${name(sel)}</h3>${S.includes(sel)?'':'<small>Menang Senang +1, Biasa +2, Susah +3</small>'}${g.length?`<ol class="rk">${g.map(x=>line(x,S.includes(sel)?'':'mata')).join('')}</ol>`:'<p>Belum ada markah minggu ini. Jadi yang pertama!</p>'}<button class="go" data-b="p">Main ${name(sel)}</button></div>
+   <div class="gb"><h3>${name(sel)}</h3>${S.includes(sel)?'':'<small>Menang Senang +1, Biasa +2, Susah +3</small>'}${g.length?`<ol class="rk">${atas(g).map(x=>line(x,S.includes(sel)?'':'mata')).join('')}</ol>`:'<p>Belum ada markah minggu ini. Jadi yang pertama!</p>'}<button class="go" data-b="p">Main ${name(sel)}</button></div>
    ${h.length?`<h2>Hall of Fame</h2><ol class="hf">${h.map(([w,l])=>`<li>${face(l[0].c,46)}<strong>${l.map(x=>esc(x.n)).join(', ')}</strong><small>Minggu ${day(w)}</small></li>`).join('')}</ol>`:''}
-   <div class="bb"><button data-b="r">Refresh</button><button data-b="n">Tukar nama</button><button data-b="k">Reset aku</button><button data-b="c">Salin link team</button>${base()?'<button data-b="m">Main di peranti lain</button>':''}</div>${base()?'<p class="nt">"Main di peranti lain" salin link untuk kau sahaja. Buka di phone atau PC kau, markah masuk nama yang sama. Jangan bagi orang lain.</p>':''}</div>`;
+   <div class="bb"><button data-b="r">Refresh</button><button data-b="n">Tukar nama</button><button data-b="k">Reset aku</button><button data-b="c">${window.TIM_URL?'Ajak kawan':'Salin link team'}</button>${base()?'<button data-b="m">Main di peranti lain</button>':''}</div>${base()?'<p class="nt">"Main di peranti lain" salin link untuk kau sahaja. Buka di phone atau PC kau, markah masuk nama yang sama. Jangan bagi orang lain.</p>':''}</div>`;
 }
 function wire(root,ic,play){
   let last='';const draw=()=>{const html=page(ic);if(html===last&&root.querySelector('.bt'))return;last=html;const o=root.firstChild,y=o?.scrollTop||0,x=root.querySelector('#gs')?.scrollLeft||0;root.innerHTML=html;root.firstChild.scrollTop=y;const g=root.querySelector('#gs');if(g){g.scrollLeft=x;g.onwheel=e=>{e.preventDefault();g.scrollLeft+=e.deltaY||e.deltaX}}
@@ -120,10 +122,10 @@ function wire(root,ic,play){
       form=false;draw()}};
   const live=()=>{if(root.querySelector('.bt')&&!root.querySelector('#bf'))draw()};
   hook.draw=live;draw();const b=get('-b');if(b?.n)set('-b',{...b,n:0});
-  root.onclick=e=>{const g=e.target.closest('[data-g]'),b=e.target.closest('[data-b]')?.dataset.b;if(g&&root.querySelector('#gs')){sel=g.dataset.g;draw()}else if(b==='p')play(sel);else if(b==='r'){const t=e.target;t.textContent='Sekejap...';t.disabled=true;sync().then(()=>{last='';live()})}else if(b==='n'){form=true;draw();root.firstChild.scrollTop=0}else if(b==='x'){form=false;draw()}else if(b==='k')window.tanya('Reset battle kau?','Nama dan markah battle kau akan hilang dari ranking, dan tak boleh dapat balik. Rekod dalam game kau kekal.','Ya, reset',async()=>{const e=await keluar();if(!e){sel='ular';last='';if(root.querySelector('.bt')){draw();root.firstChild.scrollTop=0}}return e});else if(b==='c'||b==='m'){const t=e.target;navigator.clipboard.writeText(b==='c'?team():self()).then(()=>t.textContent='Dah disalin!',()=>t.textContent='Tak dapat salin')}};
-  clearInterval(poll);poll=setInterval(()=>{if(hook.draw&&!document.hidden&&!root.querySelector('#bf'))sync()},20000);sync();
+  root.onclick=e=>{const g=e.target.closest('[data-g]'),b=e.target.closest('[data-b]')?.dataset.b;if(g&&root.querySelector('#gs')){sel=g.dataset.g;draw()}else if(b==='p')play(sel);else if(b==='r'){const t=e.target;t.textContent='Sekejap...';t.disabled=true;sync().then(()=>{last='';live()})}else if(b==='n'){form=true;draw();root.firstChild.scrollTop=0}else if(b==='x'){form=false;draw()}else if(b==='k')window.tanya('Reset battle kau?','Nama dan markah battle kau akan hilang dari ranking, dan tak boleh dapat balik. Rekod dalam game kau kekal.','Ya, reset',async()=>{const e=await keluar();if(!e){sel='ular';last='';if(root.querySelector('.bt')){draw();root.firstChild.scrollTop=0}}return e});else if(b==='c'||b==='m'){const t=e.target;navigator.clipboard.writeText(b==='c'?team():self()).then(()=>t.textContent=b==='c'&&window.TIM_URL?'Link game disalin!':'Dah disalin!',()=>t.textContent='Tak dapat salin')}};
+  clearInterval(poll);poll=setInterval(()=>{if(hook.draw&&!document.hidden&&!root.querySelector('#bf'))sync()},window.TIM_URL?60000:20000);sync();
 }
 let poll=0;
-return{baru,skor,menang,sync,wire,nama:()=>get('')?.n||'',muka:z=>face(get('')?.c||0,z),tukar(){form=true},off(){hook.draw=null;clearInterval(poll);form=false},news:()=>get('-b')?.n||0,init(a,f,v){apps=a;hook.news=f;hash(location.hash);if(url()&&!get('')?.n&&!window.TIM_URL)v?.();setTimeout(sync,1500);setInterval(sync,180000)}};
+return{baru,skor,menang,sync,wire,nama:()=>get('')?.n||'',muka:z=>face(get('')?.c||0,z),tukar(){form=true},off(){hook.draw=null;clearInterval(poll);form=false},news:()=>get('-b')?.n||0,init(a,f,v){apps=a;hook.news=f;hash(location.hash);if(url()&&!get('')?.n&&!window.TIM_URL)v?.();setTimeout(sync,1500);setInterval(sync,window.TIM_URL?600000:180000)}};
 })();
 window.tim=tim;
