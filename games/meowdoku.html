@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
-<link rel="stylesheet" href="base.css?v=34">
+<link rel="stylesheet" href="base.css?v=38">
 <title>Meowdoku</title>
 <style>
 :root{--bg:#b79df2;--ink:#2f1b57;--panel:#d9caff;--acc:#2f1b57;--accink:#fff}
 button:focus-visible{outline-color:#2f1b57}
-#hp{display:flex;gap:5px;justify-content:center;flex:none}
+#at{gap:18px;align-items:center}#hp{display:flex;gap:5px;justify-content:center;flex:none}
 #hp svg{width:27px}
 #wr{width:100%;flex:none;padding:7px;border-radius:24px;background:#2f1b57;box-shadow:0 7px 0 #2f1b5740}
 #bd{display:grid;border-radius:17px;overflow:hidden;touch-action:none}
@@ -26,8 +26,9 @@ button:focus-visible{outline-color:#2f1b57}
 @keyframes pp{from{transform:scale(.2)}}@keyframes sh{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}@keyframes hop{50%{transform:translateY(-16%)}}
 @media(max-height:640px){main{gap:7px}.btn{min-height:38px}#hp svg{width:20px}.say{min-height:42px;padding:5px 12px;font-size:13px;line-height:1.25}#wr{max-width:calc(100vh - 252px)}}
 </style></head><body>
-<main><div class="pad" id="lv"></div><div id="hp" role="img"></div><div id="wr"><div id="bd"></div></div><p class="say" id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi"></button><button class="btn" id="au">Auto X</button></div></main>
-<script src="base.js?v=28"></script>
+<main><div class="pad" id="at"><div id="lv" data-pilih></div><div id="hp" role="img"></div></div><div id="wr"><div id="bd"></div></div><p class="say" id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi"></button><button class="btn" id="au">Auto X</button></div></main>
+<script src="pilih.js?v=1"></script>
+<script src="base.js?v=33"></script>
 <script>
 {
 /*LOGIC*/

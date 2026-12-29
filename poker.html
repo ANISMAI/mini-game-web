@@ -88,13 +88,15 @@ body{max-width:430px;margin:auto;min-height:100vh;font-size:15px}html{background
 #board{min-height:98px;margin:4px 0;padding:8px 10px}.big{font-size:26px}#hand{gap:4px;margin:22px 0 12px}.c{font-size:21px}.c.on{transform:translateY(-13px)}
 .ctl{flex-wrap:nowrap;gap:7px}.ctl button{padding:0 12px;font-size:14px;white-space:nowrap}.ctl .go{flex:1;max-width:200px;padding:0 10px}.mine{gap:14px;margin-top:16px}.k{min-height:58px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.calm *{animation:none!important;transition:none!important}
+header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}header #info{flex:1;margin:0;font-size:15px}.atas #menu{display:none}
 </style>
+<script>if(parent!==self&&parent.MG_WEB)document.documentElement.classList.add('atas')</script>
 </head>
 <body>
 <main id="main">
 <div class="wall"><div class="in">
- <header><h1>Poker Ofis Gila</h1><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="drop"><svg width="24" height="20" aria-hidden="true"><path d="M2 3h20M2 10h20M2 17h20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button><div class="tools" id="drop" hidden><button id="snd"></button><button id="how">Cara main</button><button id="reset">Mula semula</button></div></header>
- <p id="info"></p>
+ <header><h1>Poker Ofis Gila</h1><p id="info"></p><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="drop"><svg width="24" height="20" aria-hidden="true"><path d="M2 3h20M2 10h20M2 17h20" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button><div class="tools" id="drop" hidden><button id="snd"></button><button id="how">Cara main</button><button id="reset">Mula semula</button></div></header>
  <div id="opp"></div>
 </div></div>
 <div class="table"><div class="in">
@@ -113,7 +115,7 @@ body{max-width:430px;margin:auto;min-height:100vh;font-size:15px}html{background
   <p>Pilih 1 hingga 5 kad untuk buat tangan poker. Skor ialah mata (biru) darab gandaan (merah). Kau boleh tukar kad dua kali setiap round.</p>
   <p>Semua orang buka kad serentak. Skor paling rendah hilang satu nyawa. Orang terakhir yang tinggal menang, dan kau naik tahap bersama kad khas kau.</p>
   <p>Lepas setiap round, pilih satu kad khas. Kad ni kekal dan boleh digabungkan. Kad sabotaj pula sekali guna, satu setiap round. Lawan pun ada kad yang sama.</p>
-  <p>Setiap pemain guna deck 52 kad sendiri. Tiada timer, dan game disimpan dalam browser ini. Keyboard: 1 hingga 8 pilih kad, T tukar, Enter main.</p>
+  <p>Setiap pemain guna deck 52 kad sendiri. Tiada timer. Kalau keluar, game mula semula, tapi skor tertinggi kekal. Keyboard: 1 hingga 8 pilih kad, T tukar, Enter main.</p>
  </div>
  <table><tbody id="ranks"></tbody></table>
 </div></div></section>
@@ -225,7 +227,8 @@ function after(S){
 }
 /*END*/
 const $=i=>document.getElementById(i),KEY='poker-ofis-v1',SU=['♠','♥','♣','♦'].map(s=>s+'\uFE0E');
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=t=>new Promise(r=>setTimeout(r,calm?0:t));
+const own=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};let calm;const still=()=>{calm=own('hp-calm')===true||matchMedia('(prefers-reduced-motion:reduce)').matches;document.documentElement.classList.toggle('calm',calm)};still();
+const wait=t=>new Promise(r=>setTimeout(r,calm?0:t));
 const nf=n=>n.toLocaleString('en-US'),rk=c=>({11:'J',12:'Q',13:'K',14:'A'})[val(c)]||val(c);
 let S,sel=[],use=null,shown=9,busy=false,swapIn=null,sure=false,ac;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -300,7 +303,7 @@ async function go(){
   if(busy){await wait(900);if(busy)finish()}
 }
 function finish(){busy=false;shown=9;render();if(S.pl[0].hit){shake();beep(130,.4,'sawtooth')}else beep(880,.25)}
-function next(){after(S);render();if(S.phase==='win'){party();[523,659,784,1046].forEach((f,i)=>setTimeout(beep,i*120,f,.2))}}
+function next(){after(S);render();if(S.phase==='lose')parent.syiling?.bagi(Math.min(10,S.round));if(S.phase==='win'){parent.syiling?.bagi(15+5*S.lv);party();[523,659,784,1046].forEach((f,i)=>setTimeout(beep,i*120,f,.2))}}
 function menu(open){$('drop').hidden=!open;$('menu').setAttribute('aria-expanded',open);if(!open&&sure){sure=false;render()}}
 function click(id){
   const me=S.pl[0];
@@ -318,14 +321,16 @@ function click(id){
   else if(id==='skip'){if(swapIn)swapIn=null;else round(S)}
   else if(id==='up')level(S,S.lv+1,me.khas);
   else if(id==='again')level(S,1);
-  else if(id==='snd'){S.snd=!S.snd;beep(660)}
+  else if(id==='snd'){S.snd=!S.snd;try{localStorage.setItem('hp-snd',S.snd)}catch{}beep(660)}
   else if(id==='how'){menu(false);return $('help').scrollIntoView({behavior:calm?'auto':'smooth'})}
   else if(id==='reset'){if(sure){sure=false;busy=false;shown=9;sel=[];use=swapIn=null;level(S,1);menu(false)}else sure=true}
   render();
 }
 function start(d){
   S=d?.s;if(!S)try{S=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(!S?.pl){S={top:0,snd:false,sort:false};level(S,1)}
+  // Buka semula mula dari tahap 1. Skor tertinggi kekal
+  if(!d?.s){S={top:S?.top||0,snd:!!S?.snd,sort:!!S?.sort};level(S,1)}
+  S.snd=own('hp-snd')??S.snd;addEventListener('storage',e=>{if(e.key==='hp-calm')still();else if(e.key==='hp-snd'){S.snd=own('hp-snd')===true;render()}});
   $('ranks').innerHTML=[...HANDS].reverse().map(h=>`<tr><td>${h[0]}</td><td>${h[1]} × ${h[2]}</td></tr>`).join('');
   document.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
   document.addEventListener('click',e=>{if(!$('drop').hidden&&!e.target.closest('header'))menu(false);const b=e.target.closest('button');if(b&&!b.disabled)click(b.id)});

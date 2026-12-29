@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
-<link rel="stylesheet" href="base.css?v=34">
+<link rel="stylesheet" href="base.css?v=38">
 <title>Parking Sesak</title>
 <style>
 :root{--bg:#f2604a;--ink:#fff;--panel:#c9412d;--acc:#ffd23f;--accink:#4a1508}
@@ -23,8 +23,9 @@
 @keyframes nd{to{transform:translateX(6px)}}@keyframes gl{50%{box-shadow:0 0 0 5px #ffd23f}}
 @media(max-height:560px){.say{padding:4px 12px;font-size:13px;line-height:1.3;flex:none;display:grid;place-items:center}main{gap:9px}.btn{min-height:38px}#wr{max-width:calc(100vh - 225px)}}
 </style></head><body>
-<main><div class="pad" id="lv"></div><div id="wr"><div id="bd"></div></div><p class="say" id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi">Petunjuk</button></div></main>
-<script src="base.js?v=28"></script>
+<main><div id="lv" data-pilih></div><div id="wr"><div id="bd"></div></div><p class="say" id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi">Petunjuk</button></div></main>
+<script src="pilih.js?v=1"></script>
+<script src="base.js?v=33"></script>
 <script>
 {
 const DATA=[[

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
-<link rel="stylesheet" href="base.css?v=34">
+<link rel="stylesheet" href="base.css?v=38">
 <title>2048</title>
 <style>
 :root{--bg:#c22758;--ink:#fff;--panel:#961a42;--acc:#ffcf4a;--accink:#5b1029}
@@ -22,7 +22,7 @@
 @media(max-height:560px){.hint{display:none}#bd{max-width:calc(100vh - 185px)}}
 </style></head><body>
 <main><div id="goal" aria-hidden="true"></div><div id="bd"><div id="in"></div></div><p class="hint">Tolak dengan anak panah atau tarik dengan mouse. Dua nombor sama akan bergabung.</p><div class="pad"><button class="btn" id="un">Undur</button></div></main>
-<script src="base.js?v=28"></script>
+<script src="base.js?v=33"></script>
 <script>
 {
 const COL={2:['#fff3df','#7d1537'],4:['#ffe0b0','#7d1537'],8:['#ffbe5c','#5b1029'],16:['#ff9a3c','#5b1029'],32:['#ff7043','#fff'],64:['#f4412e','#fff'],128:['#38c7b4','#063f39'],256:['#1c9fd8','#fff'],512:['#3b5bdb','#fff'],1024:['#6b3fc9','#fff'],2048:['#ffdd33','#5b1029']};

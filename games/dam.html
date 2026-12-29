@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
-<link rel="stylesheet" href="base.css?v=34">
+<link rel="stylesheet" href="base.css?v=38">
 <title>Dam</title>
 <style>
 :root{--bg:#7fc8a9;--ink:#3a2030;--panel:#d9f2e6;--acc:#a8324a;--accink:#fff}
@@ -21,8 +21,9 @@ main{gap:11px;padding-bottom:10px}
 .row span{display:flex;align-items:center;gap:7px;padding:7px 14px 7px 8px;border-radius:18px;background:var(--panel)}.row svg{width:34px;height:34px}.row .on{background:#fff;outline:3px solid #a8324a}
 @media(max-height:640px){main{gap:7px}.btn{min-height:38px}#say{font-size:14px;line-height:18px;min-height:20px;flex:none}#bx{flex:none;max-width:calc(100vh - 252px)}.row{font-size:14px}.row span{padding:3px 12px 3px 6px}.row svg{width:26px;height:26px}}@media(max-height:520px){#bx{max-width:calc(100vh - 218px)}#rw{display:none}}
 </style></head><body>
-<main><div class="pad" id="lv"></div><div class="row" id="rw"></div><div id="bx"><svg id="sv" viewBox="0 0 376 376"></svg></div><p id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi">Petunjuk</button></div></main>
-<script src="base.js?v=28"></script><script src="dam-otak.js?v=25"></script>
+<main><div id="lv" data-pilih></div><div class="row" id="rw"></div><div id="bx"><svg id="sv" viewBox="0 0 376 376"></svg></div><p id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi">Petunjuk</button></div></main>
+<script src="pilih.js?v=1"></script>
+<script src="base.js?v=33"></script><script src="dam-otak.js?v=25"></script>
 <script>
 {
 const LV=['Senang','Biasa','Susah'],AI=[[2,60,90],[4,150,0],[9,650,0]],sv=$('sv');

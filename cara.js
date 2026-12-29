@@ -71,7 +71,7 @@ const man=(x,y,c,n,l,t)=>at(x,y,`<circle r="22" fill="${c}" ${L}/><circle cx="-7
 const spc=(x,y,a,b,c)=>at(x,y,box(-43,-34,86,68,11,c,L)+txt(0,-9,a,14.5,'#fff')+txt(0,13,b,15,'#ffe14d'));
 return{
 ular:[
- [grass+mv(80,0,snake('M40 90H120',120,90))+di(apple(220,90))+key(247,119,'↑')+key(209,158,'←')+key(247,158,'↓')+key(285,158,'→'),'Pusing arah ular','Guna anak panah, butang di bawah skrin, atau tarik dengan mouse.'],
+ [grass+mv(80,0,snake('M40 90H120',120,90))+di(apple(220,90))+key(247,119,'↑')+key(209,158,'←')+key(247,158,'↓')+key(285,158,'→'),'Pusing arah ular','Di phone, swipe ke arah yang kau nak. Di PC, guna anak panah atau tarik dengan mouse.'],
  [grass+snake('M30 60H110',110,60)+apple(150,60)+tag(208,60,'+1')+snake('M30 124H110',110,124)+star(150,124,1.15)+tag(208,124,'+5'),'Makan buah','Buah biasa +1, bintang +5. Setiap kali makan, ular jadi lagi panjang dan laju.'],
  [grass+mv(150,0,snake('M130 90H230',230,90)+snake('M-190 90H-90',-90,90))+arrow(290,50)+arrow(30,50),'Tembus dinding','Keluar di satu sisi, muncul balik di sisi bertentangan. Atas dan bawah pun sama.'],
  [grass+snake('M110 130H220V50H150V104',150,104)+no(188,104),'Jangan gigit badan sendiri','Kena badan sendiri, tamat. Lagi panjang, lagi kena hati-hati.']],

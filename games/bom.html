@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
-<link rel="stylesheet" href="base.css?v=34">
+<link rel="stylesheet" href="base.css?v=38">
 <title>Minesweeper</title>
 <style>
 :root{--bg:#1c8fc7;--ink:#fff;--panel:#12699a;--acc:#ff5a4e;--accink:#fff}
@@ -20,8 +20,9 @@
 .pop{animation:pp .2s}@keyframes pp{from{transform:scale(.4)}}
 @media(max-height:560px){header h1{font-size:20px}main{gap:9px}.btn{min-height:38px}.hint{display:none}}
 </style></head><body>
-<main><div class="pad" id="lv"></div><div id="wr"><div id="bd"></div></div><div class="pad"><button class="btn" id="dig">Gali</button><button class="btn" id="flag">Letak bendera</button></div><p class="hint">Nombor tunjuk berapa bom di sekeliling dia. Klik kanan untuk bendera.</p></main>
-<script src="base.js?v=28"></script>
+<main><div id="lv" data-pilih></div><div id="wr"><div id="bd"></div></div><div class="pad"><button class="btn" id="dig">Gali</button><button class="btn" id="flag">Letak bendera</button></div><p class="hint">Nombor tunjuk berapa bom di sekeliling dia. Klik kanan untuk bendera.</p></main>
+<script src="pilih.js?v=1"></script>
+<script src="base.js?v=33"></script>
 <script>
 {
 const LV=[['Senang',8,10,10],['Biasa',9,12,17],['Susah',10,13,26]];
