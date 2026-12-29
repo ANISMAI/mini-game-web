@@ -1,0 +1,35 @@
+/* Dikongsi semua game. Setiap game tetapkan --bg --ink --panel --acc --accink */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:700 15px/1.35 Nunito,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+header{display:flex;align-items:center;gap:7px;padding:4px 14px 10px;flex:none;position:relative;z-index:2}
+h1{flex:1;font:400 26px/1 "Lilita One",Nunito,sans-serif;margin:0}
+.st{min-width:60px;padding:5px 9px 4px;border-radius:13px;background:var(--panel);text-align:center;font-size:12px;line-height:1.1}
+.st b{display:block;font:400 19px/1.1 "Lilita One",Nunito,sans-serif}
+button{font:800 16px/1.2 Nunito,"Segoe UI",sans-serif;border:0;cursor:pointer;color:inherit;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#menu{width:44px;height:44px;border-radius:13px;background:var(--panel);display:grid;place-items:center;flex:none}
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 10px 12px;gap:12px}
+.cv{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+canvas{display:block;border-radius:20px}
+.pad{display:flex;gap:8px;justify-content:center;flex:none}
+.key{min-width:58px;height:52px;border-radius:16px;background:var(--panel);display:grid;place-items:center;box-shadow:0 4px 0 #0003}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
+.btn{min-height:44px;padding:0 18px;border-radius:14px;background:var(--panel);box-shadow:0 4px 0 #0003}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+.hint{margin:0;font-size:14px;text-align:center}
+#ov{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#0d0a1a9c;animation:fade .2s}
+#ov[hidden]{display:none}
+.card{width:292px;padding:26px 22px 22px;border-radius:30px;background:#fff;color:#1d1a33;text-align:center;box-shadow:0 10px 0 #0004;animation:up .35s cubic-bezier(.2,1.5,.5,1)}
+.card h2{font:400 32px/1.05 "Lilita One",Nunito,sans-serif;margin:0 0 8px}
+.card p{margin:0 0 16px;font-size:15px}
+.card .num{font:400 62px/1 "Lilita One",Nunito,sans-serif;margin:4px 0}
+.card .rec{display:inline-block;background:#ffdc5e;border-radius:10px;padding:3px 12px;margin-bottom:14px}
+.card button{display:block;width:100%;min-height:46px;margin-top:9px;border-radius:15px;background:#eeebf5}
+.card button:focus-visible{outline-color:#1d1a33}
+.card .pri{min-height:56px;font:400 22px "Lilita One",Nunito,sans-serif;background:var(--acc);color:var(--accink);box-shadow:0 5px 0 #0003}
+.bit{position:fixed;z-index:12;top:-20px;width:10px;height:16px;border-radius:2px;pointer-events:none;animation:fall 2.4s linear both}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px) scale(.9);opacity:0}}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(700deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

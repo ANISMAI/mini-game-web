@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Susun Bangunan</title>
+<style>:root{--bg:#4fb3ee;--ink:#0d2c4a;--panel:#a5dcfb;--acc:#ff6b4a;--accink:#fff}main{padding-bottom:8px}h1{font-size:22px}canvas{cursor:pointer}</style>
+</head><body><main><div class="cv" id="cv"></div></main>
+<script src="base.js?v=28"></script>
+<script>
+{
+const W=360,H=670,FH=46,GY=596,MAXW=150,HY=150;
+const COL=[['#ff7a59','#d9573a'],['#ffc83d','#dd9f1c'],['#4f8cf0','#336ac9'],['#ff8fb4','#dd6a92'],['#58c9b9','#36a596'],['#b48bf0','#9068d0']];
+let s,cam=0,t0=0;
+const G=shell({id:'bangunan',title:'Susun Bangunan',rt:true,how:'Klik atau tekan Space untuk lepaskan tingkat dari kren. Kena tepat-tepat, kalau tak dia terpotong!',
+ start(){s={f:[{x:180,w:MAXW}],sc:0,cb:0,st:'hang',y:HY,w:MAXW,cut:[]};cam=0;t0=0},save:()=>({f:s.f,sc:s.sc,cb:s.cb,w:s.w}),load(v){s={...v,st:'hang',y:HY,cut:[]};cam=want();G.score(s.sc)}});
+const {c,x}=G.canvas(W,H);
+const want=()=>Math.max(0,s.f.length*FH-190),top=()=>GY-s.f.length*FH+cam,n=()=>s.f.length;
+const swing=()=>180+Math.sin(t0*Math.min(3.1,1.35+n()*.035))*(105-Math.min(20,n()*.4));
+function drop(){if(!G.running||s.st!=='hang')return;s.st='fall';s.x=swing();s.v=120;s.y=HY;G.beep(300,.06)}
+function land(){
+  const p=s.f.at(-1),d=s.x-p.x,o=(s.w+p.w)/2-Math.abs(d);
+  if(o<=6){s.st='miss';s.cut.push({x:s.x,y:s.y,w:s.w,v:s.v,r:0,vr:d>0?2:-2,c:n()});G.beep(130,.4,'sawtooth');G.over('Alamak, jatuh!',{text:`Bangunan kau ${n()} tingkat.`});return}
+  const y=top();
+  if(Math.abs(d)<5){s.cb++;let w=Math.min(p.w,s.w);if(s.cb>=3)w=Math.min(MAXW,w+9);s.f.push({x:p.x,w});s.sc+=10+s.cb*5;fx.text(p.x,y-54,s.cb>1?'TEPAT ×'+s.cb+'!':'TEPAT!','#fff');fx.burst(p.x-w/2,y,'#ffe14d',8);fx.burst(p.x+w/2,y,'#ffe14d',8);G.beep(520+Math.min(8,s.cb)*70,.16)}
+  else{s.cb=0;const l=Math.max(s.x-s.w/2,p.x-p.w/2),r=Math.min(s.x+s.w/2,p.x+p.w/2),cw=s.w-(r-l),cx=d>0?r+cw/2:l-cw/2;s.cut.push({x:cx,y:y-FH,w:cw,v:0,r:0,vr:d>0?2.4:-2.4,c:n()});s.f.push({x:(l+r)/2,w:r-l});s.sc+=10;fx.burst(d>0?r:l,y,'#fff',6);G.beep(240,.1)}
+  s.w=s.f.at(-1).w;s.st='hang';s.y=HY;G.score(s.sc);
+}
+function up(d){t0+=d;cam+=(want()-cam)*Math.min(1,d*5);if(s.st==='fall'){s.v+=2300*d;s.y+=s.v*d;if(s.y+FH>=top()){s.y=top()-FH;land()}}}
+const SKY=[['#4fb3ee','#c9eeff'],['#3f8fe0','#a9dcff'],['#ff8f6b','#ffd9a0'],['#3a3f9e','#c76fae'],['#14163f','#3c3a8c']];
+const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
+function floor(cx,y,w,i){
+  const [a,b]=COL[i%6],l=cx-w/2;
+  x.fillStyle=a;x.fillRect(l,y,w,FH);x.fillStyle=b;x.fillRect(l,y+FH-7,w,7);x.fillStyle='#fff9';x.fillRect(l,y,w,4);x.fillStyle='#0000001a';x.fillRect(l+w-Math.min(12,w*.2),y,Math.min(12,w*.2),FH);
+  const k=Math.floor((w-8)/28);if(k<1)return;const q=(w-k*28)/2;
+  for(let j=0;j<k;j++){const u=l+q+j*28+4,z=(i*7+j*5)%9;
+    if(i===0&&j===Math.floor(k/2)){rr(x,u-1,y+10,22,30,[9,9,0,0],'#7a4326');dot(x,u+16,y+27,1.8,'#ffe14d');continue}
+    rr(x,u,y+10,20,23,4,'#fff');rr(x,u+2.5,y+12.5,15,18,2,z%3?'#8fdcff':'#fff0a0');
+    if(z===4){x.fillStyle='#ff9d45';x.beginPath();x.moveTo(u+4,y+18);x.lineTo(u+8,y+21);x.lineTo(u+12,y+21);x.lineTo(u+16,y+18);x.lineTo(u+16,y+30.500);x.lineTo(u+4,y+30.500);x.fill();dot(x,u+8,y+25,1.2,'#1d1a33');dot(x,u+12,y+25,1.2,'#1d1a33')}
+    else if(z===7){dot(x,u+10,y+25,3.500,'#3fae5e');rr(x,u+7,y+27,6,4,1,'#c9562c')}}
+}
+const cloud=(a,b,q)=>{x.beginPath();x.arc(a,b,18*q,0,7);x.arc(a+22*q,b-9*q,23*q,0,7);x.arc(a+47*q,b,17*q,0,7);x.rect(a,b,47*q,17*q);x.fill()};
+G.loop(up,t=>{
+  const z=Math.min(3.999,cam/900),i=Math.floor(z),k=z-i,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(SKY[i][0],SKY[i+1][0],k));g.addColorStop(1,mix(SKY[i][1],SKY[i+1][1],k));x.fillStyle=g;x.fillRect(0,0,W,H);
+  if(z>2.4){x.globalAlpha=Math.min(1,(z-2.4));for(let j=0;j<40;j++)dot(x,(j*97)%W,(j*61+cam*.1)%H,1+j%3*.6,'#fff');x.globalAlpha=1}
+  dot(x,296,120+cam*.12,34,'#fff3b0');
+  x.fillStyle='#ffffffb0';for(let j=0;j<7;j++){const b=((j*137+cam*.45)%(H+120))-60;cloud(((j*113+t*7*(j%2?1:-1))%(W+140)+W+140)%(W+140)-90,b,.7+j%3*.25)}
+  const by=GY+cam*.55;x.fillStyle='#7cc4ec';for(let j=0;j<9;j++)x.fillRect(j*44-10,by-90-(j*53)%90,38,300);x.fillStyle='#5aa9da';for(let j=0;j<8;j++){const h=50+(j*71)%80;x.fillRect(j*52-20,by-h,44,300)}
+  const gy=GY+cam;if(gy<H+60){x.fillStyle='#78c95f';x.fillRect(0,gy,W,H);x.fillStyle='#5fb048';x.fillRect(0,gy,W,8);x.fillStyle='#5d6478';x.fillRect(0,gy+30,W,60);x.fillStyle='#ffe14d';for(let j=0;j<7;j++)x.fillRect(j*60+8,gy+52,30,5);
+    for(const a of[34,326]){x.fillStyle='#8a5a34';x.fillRect(a-4,gy-26,8,28);dot(x,a,gy-42,21,'#3fa356');dot(x,a-8,gy-49,9,'#5cbf70')}}
+  s.f.forEach((f,j)=>{const y=GY-(j+1)*FH+cam;if(y>-FH&&y<H)floor(f.x,y,f.w,j)});
+  s.cut=s.cut.filter(q=>{q.v+=22;q.y+=q.v*.0167;q.r+=q.vr*.0167;x.save();x.translate(q.x,q.y+FH/2);x.rotate(q.r);floor(0,-FH/2,q.w,q.c);x.restore();return q.y<H+80});
+  // Kren
+  const hx=s.st==='hang'?swing():s.st==='fall'?s.x:180;
+  for(let a=0;a<W;a+=24){x.strokeStyle='#e89b12';x.lineWidth=3;x.beginPath();x.moveTo(a,22);x.lineTo(a+12,40);x.lineTo(a+24,22);x.stroke()}x.fillStyle='#ffc22e';x.fillRect(0,18,W,6);x.fillRect(0,38,W,6);
+  rr(x,hx-20,34,40,20,6,'#ff6b4a');dot(x,hx-10,54,5,'#1d2b4a');dot(x,hx+10,54,5,'#1d2b4a');
+  const ry=s.st==='hang'?HY:110;x.strokeStyle='#1d2b4a';x.lineWidth=3;x.beginPath();x.moveTo(hx,54);x.lineTo(hx,ry-22);x.stroke();
+  if(s.st==='hang'){x.lineWidth=2.500;x.beginPath();x.moveTo(hx-s.w/2+4,ry);x.lineTo(hx,ry-22);x.lineTo(hx+s.w/2-4,ry);x.stroke();floor(hx,ry,s.w,n())}
+  if(s.st==='fall')floor(s.x,s.y,s.w,n());
+  rr(x,hx-7,ry-28,14,10,3,'#ffc22e');
+  rr(x,12,62,104,36,12,'#ffffffd9');x.fillStyle='#0d2c4a';x.textAlign='center';x.font='400 19px "Lilita One",sans-serif';x.fillText(n()+' tingkat',64,87);
+  fx.draw(x);
+});
+$('cv').addEventListener('pointerdown',drop);addEventListener('keydown',e=>{if(!e.repeat&&(e.key===' '||e.key==='ArrowDown'))drop()});G.boot();
+}
+</script></body></html>

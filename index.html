@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffb36b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mini Game">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-app.png">
+<title>Mini Game</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#3a3c48;user-select:none;font:800 14px Nunito,"Segoe UI",sans-serif}
+/* 4px kiri dan kanan ialah ruang butang sisi; bentuk luar dipotong oleh PokerOfis.cs */
+.body{position:absolute;inset:0 4px;border-radius:54px;background:#0b0b10;box-shadow:inset 0 0 0 2px #6d7080,inset 0 0 0 4px #23242c;padding:12px}
+.screen{position:relative;height:100%;border-radius:42px;overflow:clip;background:#ff9a76}
+.bar{position:absolute;z-index:5;inset:0 0 auto;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 28px;color:var(--c,#3a1530);app-region:drag;-webkit-app-region:drag}
+.notch{position:absolute;left:50%;top:21px;width:104px;height:27px;margin-left:-52px;border-radius:14px;background:#0b0b10;pointer-events:none;z-index:6}
+.notch::after{content:"";position:absolute;right:9px;top:8px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4c5f9c,#151a30 65%)}
+.lead{display:flex;align-items:center;gap:8px;font-size:13px}#bk{display:flex;align-items:center;gap:5px;height:30px;padding:0 11px 0 9px;margin-left:-10px;border-radius:15px;background:#00000026;app-region:no-drag;-webkit-app-region:no-drag}#bk[hidden]{display:none}#bk:hover{background:#00000045}
+.win{display:flex;gap:4px;app-region:no-drag;-webkit-app-region:no-drag}
+button{border:0;padding:0;cursor:pointer;background:none;color:inherit;font:inherit}
+.win button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+.win button:hover{background:#0002}.win #x:hover{background:#ea3f33;color:#fff}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.home{position:absolute;z-index:5;inset:auto 0 0;height:24px;display:grid;place-items:center;width:100%;outline-offset:-4px!important}
+.home::after{content:"";width:128px;height:5px;border-radius:3px;background:var(--c,#fff);transition:width .15s}
+.home:hover::after{width:150px}
+/* Setting */
+#set{position:absolute;inset:0;z-index:7;background:#2a0f2a80;display:flex;align-items:flex-end;animation:fd .2s}
+#set[hidden]{display:none}
+#set>div{width:100%;background:#fff;color:#3a1530;border-radius:30px 30px 42px 42px;padding:24px 22px 26px;animation:up .28s cubic-bezier(.2,.9,.3,1)}
+#set h2{margin:0 0 16px;font:400 26px/1 "Lilita One",Nunito,sans-serif}
+#pin{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:20px;background:#ffe9dc;text-align:left}
+#pin>span{flex:1;font-size:14px;font-weight:600;line-height:1.35}#pin strong{display:block;font-size:17px;font-weight:800;margin-bottom:2px}
+#pin i{flex:none;width:56px;height:32px;border-radius:16px;background:#a98f9f;padding:4px;transition:background .18s}
+#pin i::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .18s}
+#pin[aria-checked=true] i{background:#2f8a4a}#pin[aria-checked=true] i::after{transform:translateX(24px)}
+#ok{width:100%;height:50px;margin-top:14px;border-radius:18px;background:#7a2b6b;color:#fff;font-size:16px}
+#set button:focus-visible{outline-color:#3a1530}
+@keyframes fd{from{opacity:0}}@keyframes up{from{transform:translateY(100%)}}
+/* Battle */
+.mk.bt h2{margin:20px 4px 9px;font:400 20px/1.1 "Lilita One",Nunito,sans-serif}.mk.bt>div{display:block}.bt ol,.bt ul{list-style:none;margin:0;padding:0}
+.mk.bt>.bh{display:flex;align-items:center;justify-content:space-between}.bh span:not(.ic){font-size:13px!important;font-weight:800!important;background:#8c1c39;color:#ffe9a8!important;border-radius:12px;padding:7px 12px}.mk.bt h1{margin-bottom:12px}
+.bt .er{margin:0 0 10px;padding:10px 14px;border-radius:15px;background:#ffe9a8;color:#4a2408;font-size:13.500px;line-height:1.35}
+.mk.bt>.pd{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:7px;align-items:end;text-align:center}.pd>div{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}.pd .cr{margin-bottom:-7px;z-index:1}
+.pd strong{font:400 17px/1.2 "Lilita One",Nunito,sans-serif;margin:5px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd i{display:block;width:100%;border-radius:16px 16px 8px 8px;font:800 13.500px/1.2 Nunito,sans-serif;color:#3a1524;padding-top:8px}.pd i b{display:block;font-size:30px;color:#3a1524;line-height:1.05}
+.p1 i{height:96px;background:#ffd84a}.p2 i{height:74px;background:#e3e6f2}.p3 i{height:62px;background:#f3ad72}
+.rk li{display:flex;align-items:center;gap:10px;height:52px;padding:0 13px;border-radius:17px;background:#a82a48;margin-top:6px}.rk li.me{background:#fff;color:#3a1524}.rk li>b{width:22px;text-align:center;font-size:20px;color:inherit}.rk .av,.pd .av,.hf .av{flex:none}
+.mk.bt>.jn{margin-top:9px;padding:12px;border-radius:20px;background:#8c1c39}.jn h3{margin:0 3px 8px;font:800 13.500px Nunito,sans-serif;color:#ffe0e4}.jn ul{display:flex;flex-wrap:wrap;gap:6px}.jn li{display:flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:22px;background:#a82a48}.jn li.me{background:#fff;color:#3a1524}.mk .jn li span{font-size:14px;font-weight:800;color:inherit}
+.mk .rk li>span{flex:1;font-size:15.500px;font-weight:800;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk strong{font:400 19px/1 "Lilita One",Nunito,sans-serif}.rk small{font:700 12.500px Nunito,sans-serif}
+.bt .nt{margin:11px 4px 0;font-size:12.500px;line-height:1.4;font-weight:700;color:#ffe0e4}
+.nw li{background:#ffe9a8;color:#4a2408;border-radius:15px;padding:11px 14px;margin-top:6px;font-size:14px;line-height:1.3}
+.mk.bt>.gs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px;margin:0 -3px}.gs button{flex:none;border-radius:18px;padding:4px}.gs .ic{width:50px;height:50px;border-radius:15px;box-shadow:none}.gs [aria-pressed=true]{background:#fff}
+.mk.bt>.gb{margin-top:9px;padding:15px 12px 12px;border-radius:24px;background:#8c1c39}.gb h3{margin:0 4px;font:400 21px/1.1 "Lilita One",Nunito,sans-serif}.gb>small{display:block;margin:3px 4px 0;font-size:12.500px;color:#ffe0e4}.gb p{margin:12px 4px;font-size:14px}
+.bt .go{width:100%;height:50px;margin-top:11px;border-radius:17px;background:#ffd84a;color:#3a1524;font-size:16px}.bt .go:disabled{opacity:.6}
+.hf{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.hf li{flex:none;width:112px;padding:12px 8px;border-radius:20px;background:#a82a48;text-align:center}.hf strong{display:block;font-size:14px;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hf small{font-size:12px;color:#ffe0e4}
+.mk.bt>.bb{display:flex;gap:8px;margin-top:20px}.bb button{flex:1;height:46px;border-radius:16px;background:#8c1c39;font-size:14px}
+.bf{background:#fff;color:#3a1524;border-radius:28px;padding:20px 18px 18px}.mk.bt .bf h2{margin:0 0 14px;font-size:24px}.bf>label,.bf legend{display:block;font-size:14px;margin:12px 2px 6px;padding:0}
+.bf>input{width:100%;height:48px;border:2px solid #d9c6cd;border-radius:15px;padding:0 14px;font:800 16px Nunito,sans-serif;color:inherit;background:#fff;user-select:text}.bf>input:focus{outline:0;border-color:#c2334d}.bf ::placeholder{color:#806a72;font-weight:600}
+.bf fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.bf fieldset label{display:grid;place-items:center;padding:4px;border-radius:50%;cursor:pointer;justify-self:center}.bf fieldset input{position:absolute;opacity:0}.bf fieldset label:has(:checked){background:#c2334d}.bf fieldset label:has(:focus-visible){outline:3px solid #3a1524}
+#be{margin:10px 2px 0;font-size:13.500px;line-height:1.35;color:#b01f3c}#be:empty{display:none}.bf .go{background:#c2334d;color:#fff}.bf .alt{width:100%;height:44px;margin-top:7px;border-radius:15px;background:#f5ecef;font-size:15px}
+.app{position:relative}.nb{position:absolute;top:-6px;left:calc(50% + 19px);min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:#e01f3d;border:2px solid #fff;font-size:12.500px;line-height:19px;text-shadow:none}
+#to{position:absolute;z-index:6;inset:50px 14px auto;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:22px;background:#fff;color:#3a1524;text-align:left;font-size:14.500px;line-height:1.3;box-shadow:0 8px 24px #0005;animation:tn .35s cubic-bezier(.2,.9,.3,1)}#to[hidden]{display:none}#to .ic{width:42px;height:42px;border-radius:12px;margin:0;box-shadow:none}@keyframes tn{from{transform:translateY(-90px);opacity:0}}
+/* Cara main */
+.win.g{gap:1px;margin-right:-6px}.win.g button{width:29px}#q[hidden]{display:none}
+#q b{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--c,#3a1530);color:var(--b2,#fff);font:400 15px/1 "Lilita One",Nunito,sans-serif}
+#cm{position:absolute;inset:0;z-index:7;background:#160a1fb0;display:flex;align-items:center;padding:0 14px;animation:fd .2s}#cm[hidden]{display:none}
+#cm>div{width:100%;background:#fff;color:#2a1a33;border-radius:32px;padding:18px 16px 16px;box-shadow:0 10px 0 #0004;animation:up .28s cubic-bezier(.2,.9,.3,1)}
+#cm header{display:flex;align-items:center;gap:11px;margin:0 2px 14px}#cm header .ic{width:44px;height:44px;border-radius:13px;margin:0;box-shadow:none}
+#cm header h2{flex:1;margin:0;font:400 23px/1.05 "Lilita One",Nunito,sans-serif}#cm header small{display:block;font:800 13px/1.3 Nunito,sans-serif;color:#6d5c78}
+#cx{width:40px;height:40px;border-radius:50%;background:#f0ebf4;display:grid;place-items:center}
+#cp{display:block;width:100%;border-radius:22px;animation:fd .25s}
+#cm h3{margin:15px 4px 5px;font:400 22px/1.1 "Lilita One",Nunito,sans-serif}#cm p{margin:0 4px;min-height:66px;font-size:15.500px;line-height:22px;font-weight:700}
+#cd{display:flex;justify-content:center;gap:4px;margin:8px 0 10px}#cd button{width:26px;height:24px;display:grid;place-items:center}#cd i{width:9px;height:9px;border-radius:5px;background:#cfc5d6;transition:width .2s}#cd [aria-current=true] i{width:22px;background:#7a2b6b}
+.cn{display:flex;gap:9px}.cn button{height:50px;border-radius:17px;font-size:16px;background:#f0ebf4;flex:1}.cn #cf{background:#7a2b6b;color:#fff;flex:2}.cn button:disabled{opacity:.4;cursor:default}
+#cm button:focus-visible{outline-color:#2a1a33}
+#cp .mv{animation:mv 3.200s infinite cubic-bezier(.5,0,.3,1)}#cp .ap{animation:ap 3.200s infinite}#cp .di{animation:di 3.200s infinite}
+@keyframes mv{0%,18%{transform:none}46%,94%{transform:translate(var(--x),var(--y))}}@keyframes ap{0%,44%{opacity:0}50%,94%{opacity:1}}@keyframes di{0%,40%{opacity:1}48%,94%{opacity:0}}
+/* Home screen */
+#desk{position:absolute;inset:0;padding:56px 20px 34px;display:flex;flex-direction:column;color:#fff;transition:transform .3s,filter .3s}
+#desk>svg.wp{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#desk{z-index:0;isolation:isolate}
+.clock{color:#3a1530;text-align:center;margin:10px 0 16px}
+.clock b{display:block;font:400 74px/1 "Lilita One",Nunito,sans-serif}
+.clock span{font-size:17px}
+#last{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px;border-radius:24px;background:#fff;color:#3a1530;text-align:left;margin-bottom:20px;box-shadow:0 5px 0 #3a153026;transition:transform .12s}
+#last[hidden]{display:none}
+#last:hover{transform:translateY(-2px)}
+#last .ic{width:50px;height:50px;border-radius:14px;box-shadow:none}
+#last>span:not(.ic){flex:1;font-size:13px;line-height:1.25}#last strong{display:block;font:400 20px/1.15 "Lilita One",Nunito,sans-serif}
+#last em{font-style:normal;background:#7a2b6b;color:#fff;border-radius:13px;padding:10px 16px}
+#apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 4px;margin:0 -8px}
+.app{align-self:start;font-size:13px;text-align:center;line-height:1.15;border-radius:20px;color:#fff;text-shadow:0 1px 3px #3a153099}
+.ic{text-shadow:none;display:block;width:66px;height:66px;margin:0 auto 6px;border-radius:19px;overflow:hidden;box-shadow:0 5px 0 #3a153040;flex:none;transition:transform .14s}
+.ic svg{display:block;width:100%;height:100%}
+.app:hover .ic{transform:translateY(-4px) scale(1.04)}.app:active .ic{transform:scale(.93)}
+/* Markah */
+.mk{height:100%;overflow-y:auto;scrollbar-width:none;padding:12px 16px 14px;color:#fff;outline:0}.mk::-webkit-scrollbar{display:none}
+.mk h1{margin:0 4px 14px;font:400 30px/1 "Lilita One",Nunito,sans-serif}
+.mk>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.mk section{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:11px;align-content:center;height:94px;padding:0 13px;border-radius:22px;background:#633aa8}
+.mk .ic{grid-row:1/4;align-self:center;width:44px;height:44px;border-radius:13px;margin:0;box-shadow:0 3px 0 #0003}
+.mk h2{margin:0;font:800 14px/1.15 Nunito,sans-serif}.mk b{font:400 25px/1.15 "Lilita One",Nunito,sans-serif;color:#ffd95e}
+.mk span:not(.ic){font-size:12.5px;font-weight:600;line-height:1.2;color:#e9dcff}
+.mk .no{background:#573296}.mk .no h2{align-self:end;margin-bottom:3px}.mk .no .ic{grid-row:1/3}
+/* Game terbuka */
+#game{position:absolute;inset:0 0 -2px;z-index:3;padding:44px 0 26px;background:var(--b);transform-origin:var(--o);animation:op .28s cubic-bezier(.2,.9,.3,1)}
+#game[hidden]{display:none}
+#game.out{animation:op .2s reverse both}
+#game iframe{border:0;width:100%;height:100%;display:block}
+.busy #desk{transform:scale(1.08)}
+@keyframes op{from{transform:scale(.2);opacity:0;border-radius:90px}}
+#desk{overflow-y:auto;scrollbar-width:none}#desk::-webkit-scrollbar{display:none}
+/* Versi web: penuh satu skrin di phone, bingkai phone di tengah untuk komputer */
+.web,.web body{-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.web input{-webkit-user-select:text}.web body{position:fixed;inset:0;height:auto}.web #m,.web #x,.web #pin,.web .solo{display:none}.web .bb{flex-wrap:wrap}
+.bb{flex-wrap:wrap}.bb button{flex:1 1 40%!important}
+@media(min-width:501px){.web,.web body{background:radial-gradient(circle at 50% 30%,#8f2b73,#3b1446 75%)}.web .body{inset:auto;left:50%;top:50%;width:412px;height:min(880px,calc(100vh - 20px));transform:translate(-50%,-50%);box-shadow:inset 0 0 0 2px #6d7080,inset 0 0 0 4px #23242c,0 30px 70px #0007}}
+@media(max-width:500px){.web .body{inset:0;border-radius:0;box-shadow:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:linear-gradient(var(--bt,#ffb36b) 50%,var(--bb,#5c1f5e) 50%)}.web .screen{border-radius:0}.web .notch{display:none}.web #set>div{border-radius:30px 30px 0 0}.web .bar{padding:0 14px 0 24px}.web .win.g button{width:36px}}
+#turn{display:none}@media(orientation:landscape) and (max-height:480px){.web #turn{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#3b1446;color:#fff;font:400 24px "Lilita One",Nunito,sans-serif}}
+#web ol{margin:0;padding:0;list-style:none;counter-reset:a}#web li{counter-increment:a;display:flex;gap:11px;align-items:center;font-size:15.500px;line-height:1.35;padding:9px 0}#web li::before{content:counter(a);flex:none;width:28px;height:28px;border-radius:50%;background:#ffe9dc;display:grid;place-items:center;font:400 16px "Lilita One",Nunito,sans-serif}
+#web p{margin:0 0 10px;font-size:15px;line-height:1.4;font-weight:600}#web img{float:right;width:64px;height:64px;margin:-6px 0 6px 12px;border-radius:15px}#web .go{width:100%;height:50px;border-radius:18px;background:#ffd84a;font-size:16px}
+@media(max-height:690px){.web #desk{padding-top:48px}.web .clock b{font-size:44px}.web .clock{margin:0 0 8px}.web .clock span{font-size:14px}.web #last{padding:7px 12px;margin-bottom:9px}.web #last .ic{width:40px;height:40px}.web .ic{width:54px;height:54px;margin-bottom:4px}.web .app{font-size:12px}.web #apps{row-gap:5px}.web #cm>div{padding:12px 13px}.web #cm header{margin-bottom:8px}.web #cm h3{margin-top:9px}.web #cd{margin:2px 0 5px}}
+@media(max-height:830px){.clock b{font-size:56px}.clock{margin:2px 0 10px}#last{margin-bottom:12px}#apps{row-gap:7px}.ic{width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="body">
+ <div class="screen" id="scr">
+  <div class="bar"><div class="lead"><button id="bk" aria-label="Balik ke home screen" hidden><svg width="11" height="16" aria-hidden="true"><path d="M9 2L3 8l6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</button><span id="t"></span></div><div class="win">
+   <button id="q" title="Cara main" aria-label="Cara main" hidden><b>?</b></button>
+   <button id="gr" title="Setting" aria-label="Setting"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"><circle cx="9" cy="9" r="4.300" stroke-width="2.600"/><path d="M9 1v2.500M9 14.500V17M1 9h2.500M14.500 9H17M3.350 3.350l1.750 1.750M12.900 12.900l1.750 1.750M14.650 3.350L12.900 5.100M5.100 12.900l-1.750 1.750" stroke-width="2.600" stroke-linecap="round"/></svg></button>
+   <button id="m" title="Sorok" aria-label="Sorok"><svg width="14" height="14"><path d="M2 7h10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+   <button id="x" title="Tutup" aria-label="Tutup"><svg width="14" height="14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  </div></div>
+  <div id="desk">
+   <svg class="wp" viewBox="0 0 388 856" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#ff7f73"/><stop offset="1" stop-color="#d9467e"/></linearGradient></defs>
+    <path d="M0 0h388v856H0z" fill="url(#sk)"/><circle cx="194" cy="118" r="150" fill="#ffcf85"/><circle cx="194" cy="118" r="112" fill="#ffe3a3"/>
+    <path d="M18 78q4-20 24-15 10-19 30-8 20-2 20 23zM296 178q3-16 19-12 9-15 25-6 17-1 17 18z" fill="#fff" opacity=".75"/>
+    <path d="M0 420q70-90 150-34t130-30 108 20v480H0z" fill="#f0607c"/>
+    <path d="M0 520q90-70 190-10t198-42v388H0z" fill="#c23a78"/>
+    <path d="M0 640q110-70 210-6t178-24v246H0z" fill="#8f2b73"/>
+    <path d="M0 772q120-50 388 6v78H0z" fill="#5c1f5e"/>
+   </svg>
+   <div class="clock"><b id="ck"></b><span id="dt"></span></div>
+   <button id="last" hidden></button>
+   <div id="apps"></div>
+  </div>
+  <div id="game" hidden></div>
+  <button id="to" hidden></button>
+  <button class="home" id="h" title="Home" aria-label="Balik ke home screen"></button>
+  <div id="set" role="dialog" aria-modal="true" aria-labelledby="sh" hidden><div>
+   <h2 id="sh">Setting</h2>
+   <button id="pin" role="switch"><span><strong>Sentiasa di atas</strong><span id="pt"></span></span><i></i></button>
+   <div id="web" hidden></div>
+   <button id="ok">Siap</button>
+  </div></div>
+  <div id="cm" role="dialog" aria-modal="true" aria-labelledby="ch" hidden><div>
+   <header><span id="ci"></span><h2><small>Cara main</small><span id="ch"></span></h2><button id="cx" aria-label="Tutup cara main"><svg width="14" height="14"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></header>
+   <svg id="cp" viewBox="0 0 320 180" aria-hidden="true"></svg>
+   <div aria-live="polite"><h3 id="ct"></h3><p id="cs"></p></div>
+   <div id="cd"></div>
+   <div class="cn"><button id="cb">Balik</button><button id="cf"></button></div>
+  </div></div>
+ </div>
+ <div class="notch"></div>
+</div>
+<div id="turn">Pusingkan phone menegak</div>
+<script>window.MG_WEB=!(window.chrome&&chrome.webview||location.search==='?app');if(MG_WEB)document.documentElement.classList.add('web')</script>
+<script src="cara.js?v=28"></script>
+<script src="battle.js?v=32"></script>
+<script>
+{
+const $=i=>document.getElementById(i),send=m=>window.chrome?.webview?.postMessage(m),V=35;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},nf=n=>n.toLocaleString('en-US');
+const bg=c=>`<path d="M0 0h64v64H0z" fill="${c}"/>`;
+const best=k=>()=>{const n=read('hp-'+k+'-best');return n?['Skor terbaik',nf(n)]:0};
+const APPS=[
+ {id:'ular',n:'Ular',u:'games/ular.html',b:'#2f8f4e',s:best('ular'),i:bg('#a5dc6b')+'<path d="M0 0h32v32H0zM32 32h32v32H32z" fill="#b8ea82"/><path d="M12 50h22q8 0 8-9t-9-9-9-9 9-9h6" fill="none" stroke="#b32b52" stroke-width="13" stroke-linecap="round"/><path d="M12 50h22q8 0 8-9t-9-9-9-9 9-9h6" fill="none" stroke="#ff5d83" stroke-width="9" stroke-linecap="round"/><circle cx="41" cy="14" r="8.5" fill="#ff5d83"/><circle cx="42" cy="10" r="3.4" fill="#fff"/><circle cx="42" cy="18" r="3.4" fill="#fff"/><circle cx="43.3" cy="10" r="1.7"/><circle cx="43.3" cy="18" r="1.7"/><circle cx="55" cy="30" r="5" fill="#e8372c"/>'},
+ {id:'2048',n:'2048',u:'games/2048.html',b:'#c22758',s:best('2048'),i:bg('#c22758')+[['#fff3df','2','#7d1537',8,8],['#ffbe5c','0','#5b1029',34,8],['#ff7043','4','#fff',8,34],['#ffdd33','8','#5b1029',34,34]].map(([c,t,k,a,b])=>`<rect x="${a}" y="${b}" width="22" height="22" rx="6" fill="${c}"/><text x="${a+11}" y="${b+17}" font-size="17" text-anchor="middle" fill="${k}" font-family="Lilita One,sans-serif">${t}</text>`).join('')},
+ {id:'meow',n:'Meowdoku',u:'games/meowdoku.html',b:'#b79df2',c:'#2f1b57',s:()=>{const n=read('hp-meow-best');return n?['Papan selesai',nf(n)]:0},i:'<path d="M0 0h32v22h-32z" fill="#ff9db8"/><path d="M32 0h32v32h-32z" fill="#ffe680"/><path d="M0 22h22v42h-22z" fill="#8cc2ff"/><path d="M22 32h42v32h-42z" fill="#a6dd84"/><path d="M32 0v32M0 22h32M22 22v42M22 32h42" stroke="#2f1b57" stroke-width="2.500" fill="none"/><path d="M12 13l12 8h16l12-8v25q0 17-20 17T12 38z" fill="#fff" stroke="#2f1b57" stroke-width="2.500" stroke-linejoin="round"/><path d="M28 21v6M32 21v8M36 21v6" stroke="#ff9d45" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="36" r="3.600"/><circle cx="40" cy="36" r="3.600"/><path d="M29 41h6l-3 4z" fill="#e0476a"/>'},
+ {id:'blok',n:'Pecah Blok',u:'games/blok.html',b:'#4a1259',s:best('blok'),i:bg('#5d1a6e')+[['#ff5a6e',6,9],['#ffd84a',24,9],['#4cc4ff',42,9],['#5fe09a',6,21],['#ff9640',42,21]].map(([c,a,b])=>`<rect x="${a}" y="${b}" width="16" height="10" rx="3.5" fill="${c}"/>`).join('')+'<path d="M22 47L31 33" stroke="#fff" stroke-width="5" opacity=".3" stroke-linecap="round"/><circle cx="32" cy="31" r="5.5" fill="#fff"/><rect x="14" y="50" width="30" height="7" rx="3.5" fill="#ffdc5e"/>'},
+ {id:'susun',n:'Susun Blok',u:'games/susun.html',b:'#2b3fb8',s:best('susun'),i:bg('#2b3fb8')+[['#c77dff',24,8],['#c77dff',12,20],['#c77dff',24,20],['#c77dff',36,20],['#ffd23c',8,44],['#ffd23c',20,44],['#ff5a6e',32,44],['#52d67a',44,44],['#52d67a',44,32]].map(([c,a,b])=>`<rect x="${a}" y="${b}" width="11.4" height="11.4" rx="3" fill="${c}"/><path d="M${a+3} ${b+3}h5.4" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>`).join('')},
+ {id:'pulau',n:'Takluk Pulau',u:'games/pulau.html',b:'#1f93ad',s:()=>{const n=read('hp-pulau-best');return n?['Kali menang',nf(n)]:0},i:bg('#43bccf')+'<path d="M6 14q5-4 10 0t10 0M42 10q4-4 8 0t8 0M4 58q5-4 10 0t10 0" fill="none" stroke="#8fe3ea" stroke-width="3" stroke-linecap="round"/><g stroke="#0d2b3a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 43q2-12 23-12t24 12-24 12S7 54 9 43z" fill="#ff6a55"/><path d="M14 42q3-8 18-8t18 8-18 8-18-8z" fill="#8fd477"/><path d="M31 40V9" fill="none" stroke-width="3"/><path d="M31 9q9-5 20 1v14q-11-6-20-1z" fill="#ff6a55"/><path d="M15 43v-8h11v8z" fill="#fff3d6"/><path d="M12 36l8.500-8 8.500 8z" fill="#ffd24f"/></g>'},
+ {id:'dam',n:'Dam',u:'games/dam.html',b:'#7fc8a9',c:'#3a2030',s:()=>{const n=read('hp-dam-best');return n?['Kali menang',nf(n)]:0},i:bg('#ffe9c4')+'<path d="M32 0h32v32H32zM0 32h32v32H0z" fill="#b9764a"/><g stroke="#3a2030" stroke-width="2" stroke-linejoin="round"><circle cx="45" cy="19" r="14" fill="#5b7fd0"/><circle cx="45" cy="19" r="9.500" fill="#8fb0f0" stroke="none"/><circle cx="25" cy="41" r="19" fill="#e85a6a"/><path d="M14 38l-1-13 9 5h6l9-5-1 13q1 13-11 13T14 38z" fill="#ffb35c"/></g><circle cx="20.500" cy="39" r="2" fill="#3a2030"/><circle cx="29.500" cy="39" r="2" fill="#3a2030"/><path d="M23 43h4l-2 2.500z" fill="#e2506a"/>'},
+ {id:'bom',n:'Minesweeper',u:'games/bom.html',b:'#1c8fc7',s:()=>{const n=read('hp-bom-best');return n?['Kali menang',nf(n)]:0},i:bg('#ffd98c')+'<path d="M0 46q16-7 32 0t32 0v18H0z" fill="#1c8fc7"/><path d="M30 6v44M8 28h44M15 13l30 30M45 13L15 43" stroke="#1d1a33" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="28" r="15" fill="#1d1a33"/><circle cx="24" cy="22" r="4.5" fill="#fff"/><path d="M52 34v18" stroke="#6b3a1e" stroke-width="3"/><path d="M52 32l-12 5 12 6z" fill="#e8372c"/>'},
+ {id:'bangunan',n:'Susun Bangunan',u:'games/bangunan.html',b:'#4fb3ee',c:'#0d2c4a',s:best('bangunan'),i:bg('#6cc4f5')+'<path d="M0 56h64v8H0z" fill="#78c95f"/><path d="M0 5h64v5H0z" fill="#ffc22e"/><path d="M38 10v6" stroke="#1d2b4a" stroke-width="2.500"/>'+[['#ff7a59',14,43],['#ffc83d',17,30],['#ff8fb4',24,16]].map(([c,a,y])=>`<path d="M${a} ${y}h32v13h-32z" fill="${c}"/><path d="M${a+4} ${y+3}h6v7h-6zM${a+13} ${y+3}h6v7h-6zM${a+22} ${y+3}h6v7h-6z" fill="#fff"/>`).join('')},
+ {id:'warna',n:'Warna Nombor',u:'games/warna.html',b:'#ffc9dc',c:'#4a1a3a',s:()=>{const w=read('hp-warna'),n=Object.values(w?.done||{}).filter(a=>a.length).length;return n?w.siap!=null?['Gambar siap',w.siap+'/26']:['Dah mula',n]:0},i:bg('#fff')+'<path d="M0 0h32v32H0z" fill="#ffd84a"/><path d="M32 32h32v32H32z" fill="#6fd0f5"/><path d="M32 0v64M0 32h64" stroke="#4a1a3a" stroke-width="2.500"/><text x="48" y="24" font-size="21" text-anchor="middle" fill="#4a1a3a" font-family="Lilita One,sans-serif">2</text><text x="15" y="56" font-size="21" text-anchor="middle" fill="#4a1a3a" font-family="Lilita One,sans-serif">3</text><path d="M50 10l7 7-25 27-11 5 4-12z" fill="#e0447c" stroke="#4a1a3a" stroke-width="2.500" stroke-linejoin="round"/><path d="M25 37l7 7-11 5z" fill="#ffe3c2" stroke="#4a1a3a" stroke-width="2" stroke-linejoin="round"/>'},
+ {id:'kemas',n:'Kemas Bilik',u:'games/kemas.html',b:'#8fa2f2',c:'#2f2748',s:()=>{const n=Object.keys(read('hp-kemas')?.b||{}).length;return n?['Bilik dah kemas',n+'/6']:0},i:bg('#8fa2f2')+'<path d="M0 44h64v20H0z" fill="#e2b07a"/><g stroke="#2f2748" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><path d="M12 30l5-13h30l5 13z" fill="#3b3560"/><g transform="translate(22 19) rotate(-18) scale(.42)"><path d="M-13-29L-37-17-29 2-19-3V30H19V-3L29 2 37-17 13-29Q0-15-13-29z" fill="#ff7a6b" stroke-width="5"/></g><circle cx="42" cy="18" r="10" fill="#ffd24f"/><path d="M42 8q-7 10 0 20M33 15q9 5 18 0" fill="none"/><path d="M10 28h44l-4 28H14z" fill="#ffb04a"/><path d="M7 25h50v7H7z" fill="#ffc97a"/></g><path d="M32 49q-9-6-6-11 3-3 6 1 3-4 6-1 3 5-6 11z" fill="#fff"/>'},
+ {id:'parking',n:'Parking Sesak',u:'games/parking.html',b:'#f2604a',s:()=>{const n=read('hp-parking')?.won;return n?['Parking selesai',nf(n)]:0},i:bg('#4a5068')+'<path d="M0 21h64M0 43h64" stroke="#fff" stroke-width="2.500" stroke-dasharray="7 5" opacity=".6"/><rect x="6" y="3" width="28" height="14" rx="5" fill="#3f8cf0"/><rect x="38" y="47" width="22" height="13" rx="5" fill="#ffc72e"/><rect x="7" y="22" width="40" height="20" rx="8" fill="#f0374a"/><path d="M37 25q6 7 0 14l-4-2v-10zM14 25q-3 7 0 14l4-2v-10z" fill="#24304a"/><path d="M50 32h8M55 27l5 5-5 5" fill="none" stroke="#ffd23f" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {id:'password',n:'Pecah Password',u:'games/password.html',b:'#0b7a77',s:()=>{const n=read('pecah-password-v1')?.stats?.reduce((a,b)=>a+b.win,0);return n?['Kali menang',nf(n)]:0},i:bg('#0b7a77')+'<path d="M21 31V21a11 11 0 0 1 22 0v10" fill="none" stroke="#dbe8e2" stroke-width="6"/><rect x="11" y="28" width="42" height="29" rx="8" fill="#ffd35c"/><path d="M11 48q21 6 42-2v3a8 8 0 0 1-8 8H19a8 8 0 0 1-8-8z" fill="#e8a935"/><circle cx="24" cy="39" r="3.2"/><circle cx="40" cy="39" r="3.2"/><path d="M27 47q5 4 10 0" fill="none" stroke="#2b2618" stroke-width="2.8" stroke-linecap="round"/>'},
+ {id:'poker',n:'Poker Ofis',u:'poker.html',b:'#ffc13d',c:'#1d1a33',s:()=>{const n=read('poker-ofis-v1')?.top;return n?['Skor terbaik',nf(n)]:0},i:bg('#ffc13d')+'<rect x="13" y="15" width="26" height="37" rx="5" fill="#2745c4" transform="rotate(-13 26 34)"/><rect x="25" y="13" width="27" height="39" rx="5" fill="#fffaf0" transform="rotate(9 38 32)"/><path d="M39 43q-12-9-10-16 3-6 10 0 7-6 10 0 2 7-10 16z" fill="#ea3f33" transform="rotate(9 39 33)"/>'}];
+const MARK={id:'markah',n:'Markah',b:'#4b2a86',c:'#fff',i:bg('#6a3fc0')+'<path d="M17 16H9q0 15 12 16M47 16h8q0 15-12 16" fill="none" stroke="#f0a92c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9h32v13q0 17-16 17T16 22z" fill="#ffd24a"/><path d="M28 37h8v9h-8z" fill="#f0a92c"/><path d="M19 46h26v9H19z" fill="#ffd24a"/><path d="M32 13l2.800 6 6.400.700-4.800 4.300 1.400 6.300-5.800-3.300-5.800 3.300 1.400-6.300-4.800-4.300 6.400-.700z" fill="#fff"/>'};
+const BT={id:'battle',n:'Battle',b:'#c2334d',c:'#fff',i:bg('#c2334d')+'<path d="M0 64L64 0v64z" fill="#8c1c39"/><g stroke="#2a1a33" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><path d="M12 10l6 1 28 29-6 6-28-29z" fill="#fff"/><path d="M36 50l14-14" stroke-width="6"/><path d="M36 50l14-14" stroke="#ffd84a" stroke-width="3"/><path d="M45 45l8 8" stroke-width="7"/><path d="M52 10l-6 1-28 29 6 6 28-29z" fill="#e3e6f2"/><path d="M28 50L14 36" stroke-width="6"/><path d="M28 50L14 36" stroke="#ffd84a" stroke-width="3"/><path d="M19 45l-8 8" stroke-width="7"/></g>'};
+const ic=a=>`<span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true">${a.i}</svg></span>`;
+let cur=null,closing=0;
+function desk(){
+  $('apps').innerHTML=[...APPS,MARK,BT].map(a=>`<button class="app" data-a="${a.id}">${ic(a)}${a.n}${a===BT&&tim.news()?`<span class="nb" aria-label="${tim.news()} berita">${tim.news()}</span>`:''}</button>`).join('');
+  const l=APPS.find(a=>a.id===read('hp-last'));$('last').hidden=!l;
+  if(l){$('last').dataset.a=l.id;$('last').innerHTML=`${ic(l)}<span>Terakhir main<strong>${l.n}</strong></span><em>Main</em>`}
+}
+function tick(){
+  const d=new Date(),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');$('t').textContent=$('ck').textContent=t;$('t').style.visibility=cur?'':'hidden';if(MG_WEB){const B=document.querySelector('.body').style;B.setProperty('--bt',cur?cur.b:'#ffb36b');B.setProperty('--bb',cur?cur.b:'#5c1f5e')}
+  $('bk').hidden=!cur;$('q').hidden=!CARA[cur?.id];$('q').parentNode.classList.toggle('g',!$('q').hidden);
+  $('dt').textContent=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'][d.getDay()]+', '+d.getDate()+' '+['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'][d.getMonth()];
+}
+function open(id,el){
+  if(cur)return;if(MG_WEB&&!history.state?.g)history.pushState({g:1},'');clearTimeout(closing);const a=cur=[...APPS,MARK,BT].find(a=>a.id===id),g=$('game'),s=$('scr').getBoundingClientRect(),r=el.getBoundingClientRect();
+  g.style.setProperty('--o',`${r.left-s.left+r.width/2}px ${r.top-s.top+r.height/2}px`);g.style.setProperty('--b',a.b);$('scr').style.setProperty('--c',a.c||'#fff');$('scr').style.setProperty('--b2',a.b);
+  g.className='';g.innerHTML='';
+  g.onclick=null;$('to').hidden=true;
+  if(a===BT){g.hidden=false;$('scr').classList.add('busy');tick();tim.wire(g,ic,k=>{cur=null;tim.off();open(k,el)});return}
+  if(a===MARK){g.innerHTML=marks();g.hidden=false;$('scr').classList.add('busy');tick();return}
+  const f=document.createElement('iframe');f.title=a.n;f.src=a.u+'?v='+V;
+  f.onload=()=>{const d=f.contentDocument,st=d.createElement('style');st.textContent='html{scrollbar-width:none!important}.wall{padding-top:4px!important}';d.head.append(st);if($('cm').hidden)f.contentWindow.focus()};
+  g.append(f);g.hidden=false;$('scr').classList.add('busy');try{localStorage.setItem('hp-last',JSON.stringify(id))}catch{}tick();
+  if(!read('hp-cara')?.[id]&&!a.s())cara();
+}
+const marks=()=>`<div class="mk" tabindex="-1"><h1>Markah</h1><div>${APPS.map(a=>{const s=a.s();return `<section${s?'':' class="no"'}>${ic(a)}<h2>${a.n}</h2>${s?`<b${String(s[1]).length>7?` style="font-size:19px"`:""}>${s[1]}</b><span>${s[0]}</span>`:'<span>Belum ada markah</span>'}</section>`}).join('')}</div></div>`;
+const inner=()=>$('game').firstChild?.contentWindow;
+function home(){
+  if(!cur)return;if(MG_WEB&&history.state?.g)history.back();try{inner()?.G?.keep()}catch{}if(cur===BT)tim.off();cur=null;$('cm').hidden=true;const g=$('game');g.classList.add('out');$('scr').classList.remove('busy');$('scr').style.removeProperty('--c');
+  closing=setTimeout(()=>{g.hidden=true;g.innerHTML='';desk()},190);tick();
+}
+const rest=()=>{try{const w=inner();if(w?.G?.running&&cur&&/^(ular|blok|susun|bangunan)$/.test(cur.id))w.G.pause()}catch{}},hide=()=>{rest();send('min')};
+// Setting: phone kekal di atas window lain (asal: buka)
+let top=read('hp-top')!==false;
+const pin=()=>{$('pin').setAttribute('aria-checked',top);$('pt').textContent=top?'Phone kekal nampak walaupun window lain skrin penuh.':'Phone duduk di belakang bila kau buka window lain.';send(top?'top1':'top0')};
+const shut=()=>{$('set').hidden=true;inner()?.focus()};
+$('gr').onclick=()=>{rest();$('set').hidden=false;$('pin').focus({focusVisible:false,preventScroll:true})};
+$('pin').onclick=()=>{top=!top;try{localStorage.setItem('hp-top',JSON.stringify(top))}catch{}pin()};
+$('ok').onclick=shut;$('set').onclick=e=>{if(e.target===$('set'))shut()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('set').hidden)shut()});pin();
+// Cara main: terbuka sendiri kali pertama, lepas tu guna butang ?
+let cg=[],ci=0;
+function page(n){
+  ci=n;const s=cg[n],l=n===cg.length-1;$('cp').innerHTML=s[0];$('cp').style.animation='none';void $('cp').getBoundingClientRect();$('cp').style.animation='';$('ct').textContent=s[1];$('cs').textContent=s[2];
+  $('cd').innerHTML=cg.map((_,i)=>`<button data-i="${i}" aria-label="Langkah ${i+1}" aria-current="${i===n}"><i></i></button>`).join('');$('cb').disabled=!n;$('cf').textContent=l?'Jom main!':'Seterusnya';
+}
+function cara(){
+  if(!cur||!CARA[cur.id])return;rest();cg=CARA[cur.id];$('ci').innerHTML=ic(cur);$('ch').textContent=cur.n;page(0);$('cm').hidden=false;$('cf').focus({focusVisible:false,preventScroll:true});
+  try{localStorage.setItem('hp-cara',JSON.stringify({...read('hp-cara'),[cur.id]:1}))}catch{}
+}
+window.cara=cara;
+const done=()=>{$('cm').hidden=true;$('cp').innerHTML='';inner()?.focus()};
+$('q').onclick=cara;$('cx').onclick=done;$('cb').onclick=()=>{if(ci)page(ci-1)};$('cf').onclick=()=>ci<cg.length-1?page(ci+1):done();
+$('cd').onclick=e=>{const b=e.target.closest('button');if(b)page(+b.dataset.i)};$('cm').onclick=e=>{if(e.target===$('cm'))done()};
+addEventListener('keydown',e=>{if($('cm').hidden)return;if(e.key==='Escape')done();else if(e.key==='ArrowRight'&&ci<cg.length-1)page(ci+1);else if(e.key==='ArrowLeft'&&ci)page(ci-1)});
+$('desk').onclick=e=>{const b=e.target.closest('[data-a]');if(b)open(b.dataset.a,b.querySelector('.ic'))};
+$('bk').onclick=home;$('h').onclick=()=>cur?home():hide();$('m').onclick=hide;$('x').onclick=()=>{try{inner()?.G?.keep()}catch{}send('close')};
+// Berita battle keluar di home sahaja, tak kacau masa main
+let tt=0;tim.init(APPS,l=>{if(cur)return;desk();$('to').innerHTML=ic(BT)+'<span></span>';$('to').lastChild.textContent=l[0]+(l.length>1?` Ada ${l.length-1} lagi berita.`:'');$('to').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('to').hidden=true,8000)},()=>{$('to').innerHTML=ic(BT)+'<span>Kau dijemput masuk battle! Tekan sini untuk letak nama.</span>';$('to').hidden=false});
+$('to').onclick=()=>open('battle',$('to'));
+desk();tick();setInterval(tick,3000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){rest();try{inner()?.G?.keep()}catch{}}});
+// Versi web: butang Back, icon di skrin dan simpanan luar talian
+if(MG_WEB){
+  addEventListener('popstate',()=>{if(cur)home()});if(history.state?.g)history.replaceState(null,'');
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,saf=ios||/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|Android|Firefox/.test(navigator.userAgent),solo=matchMedia('(display-mode:standalone)').matches||navigator.standalone,adr=/Android/.test(navigator.userAgent);
+  let ask=null;const W=$('web');
+  // Safari simpan alamat penuh dalam icon, jadi link team kekal. Browser lain guna manifest
+  if(!saf){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+  const step=()=>{$('sh').textContent='Letak icon Mini Game';W.hidden=false;W.innerHTML='<img src="icon-180.png" alt=""><p>Senang buka lain kali, penuh satu skrin, dan markah kau lebih selamat.</p>'+(ask?'<button class="go" id="gi">Pasang sekarang</button>':'<ol>'+(ios?['Buka page ini dalam Safari','Tekan butang Share (kotak dengan anak panah ke atas)','Pilih "Add to Home Screen", lepas tu "Add"']:saf?['Tekan menu File di atas','Pilih "Add to Dock"']:adr?['Tekan menu tiga titik di Chrome','Pilih "Install app" atau "Add to Home screen"']:['Buka page ini dalam Chrome atau Edge','Tekan icon Install di hujung bar alamat']).map(t=>'<li>'+t+'</li>').join('')+'</ol>');$('ok').textContent='Nanti dulu';
+    if(ask)$('gi').onclick=async()=>{const a=ask;ask=null;shut();await a.prompt()}};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(!$('set').hidden)step()});
+  $('gr').title='Letak icon';$('gr').setAttribute('aria-label','Letak icon Mini Game');$('gr').innerHTML='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.500v9M5 7l4 4 4-4M2 12v4h14v-4"/></svg>';
+  $('gr').onclick=()=>{rest();step();$('set').hidden=false;$('ok').focus({focusVisible:false,preventScroll:true})};
+  if(solo){$('gr').classList.add('solo');if(innerWidth>500)try{resizeTo(450,940)}catch{}}
+  else if(!read('hp-web')){try{localStorage.setItem('hp-web','1')}catch{}$('gr').click()}
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+}
+</script>
+</body>
+</html>

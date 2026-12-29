@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Meowdoku</title>
+<style>
+:root{--bg:#b79df2;--ink:#2f1b57;--panel:#d9caff;--acc:#2f1b57;--accink:#fff}
+button:focus-visible{outline-color:#2f1b57}
+#hp{display:flex;gap:5px;justify-content:center;flex:none}
+#hp svg{width:27px}
+#wr{width:100%;flex:none;padding:7px;border-radius:24px;background:#2f1b57;box-shadow:0 7px 0 #2f1b5740}
+#bd{display:grid;border-radius:17px;overflow:hidden;touch-action:none}
+#bd button{aspect-ratio:1;padding:0;border-radius:0;display:grid;place-items:center;border:0 solid #2f1b57;position:relative}
+#bd button::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 .5px #2f1b5738}
+#bd button:hover{filter:brightness(1.06)}
+#bd button:focus-visible{outline-offset:-4px}
+#bd svg{width:88%;display:block;position:relative}
+#bd .m{width:30%;opacity:.55}
+.cat{animation:pp .32s cubic-bezier(.3,1.8,.5,1)}
+.bad{animation:sh .5s;background:#ff5a4e!important}
+.won .cat{animation:hop .5s var(--d) 2}
+.say{background:#fff;border-radius:16px;padding:9px 14px;margin:0;font-size:14px;text-align:center;min-height:56px;display:grid;place-items:center;width:100%}
+@keyframes pp{from{transform:scale(.2)}}@keyframes sh{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}@keyframes hop{50%{transform:translateY(-16%)}}
+@media(max-height:640px){main{gap:7px}.btn{min-height:38px}#hp svg{width:20px}.say{min-height:42px;padding:5px 12px;font-size:13px;line-height:1.25}#wr{max-width:calc(100vh - 252px)}}
+</style></head><body>
+<main><div class="pad" id="lv"></div><div id="hp" role="img"></div><div id="wr"><div id="bd"></div></div><p class="say" id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi"></button><button class="btn" id="au">Auto X</button></div></main>
+<script src="base.js?v=28"></script>
+<script>
+{
+/*LOGIC*/
+const R=n=>Math.floor(Math.random()*n);
+// Cari sampai dua penyelesaian: satu kucing setiap baris, lajur dan warna, tanpa bersentuhan
+function solve(n,g,max=2){
+  const out=[],p=[];
+  (function go(r,cols,regs){
+    if(out.length>=max)return;if(r===n){out.push([...p]);return}
+    for(let c=0;c<n;c++){const k=g[r*n+c];if(cols>>c&1||regs>>k&1||r&&Math.abs(p[r-1]-c)<2)continue;p[r]=c;go(r+1,cols|1<<c,regs|1<<k)}
+  })(0,0,0);return out;
+}
+const adj=(i,n)=>[i>=n?i-n:-1,i<n*n-n?i+n:-1,i%n?i-1:-1,i%n<n-1?i+1:-1].filter(j=>j>=0);
+function joined(g,n,k){const a=g.map((v,i)=>v===k?i:-1).filter(i=>i>=0);if(!a.length)return false;const s=new Set([a[0]]),q=[a[0]];while(q.length)for(const j of adj(q.pop(),n))if(g[j]===k&&!s.has(j)){s.add(j);q.push(j)}return s.size===a.length}
+// Bilangan warna yang cuma ada satu kotak. Setiap papan ada tepat dua, sebagai tempat mula
+const singles=(g,n)=>[...Array(n).keys()].filter(k=>g.filter(v=>v===k).length===1).length;
+function make(n){
+  for(;;){
+    let p;do{p=[...Array(n).keys()].sort(()=>Math.random()-.5)}while(p.some((c,r)=>r&&Math.abs(c-p[r-1])<2));
+    const g=Array(n*n).fill(-1),w=p.map(()=>.25+Math.random()),one=[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,2);one.forEach(k=>w[k]=0);p.forEach((c,r)=>g[r*n+c]=r);
+    while(g.includes(-1)){const e=[];g.forEach((v,i)=>{if(v<0)for(const j of adj(i,n))if(g[j]>=0&&Math.random()<w[g[j]])e.push([i,g[j]])});if(e.length){const[i,k]=e[R(e.length)];g[i]=k}}
+    // Ubah sempadan warna sampai jawapan lain tak lagi sah
+    for(let t=0;t<120;t++){
+      const s=solve(n,g),alt=s.find(a=>a.some((c,r)=>c!==p[r]));if(!alt){if(singles(g,n)===2)return{n,g,p};break}
+      const o=[];alt.forEach((c,r)=>{if(c===p[r])return;const i=r*n+c,k=g[i];for(const j of adj(i,n))if(g[j]!==k&&!one.includes(g[j])){const h=[...g];h[i]=g[j];if(joined(h,n,k))o.push([i,g[j]])}});
+      if(!o.length)break;const[i,k]=o[R(o.length)];g[i]=k;
+    }
+  }
+}
+/*END*/
+const LV=[['Senang',6],['Biasa',7],['Susah',9]];
+const COL=['#ff9db8','#ffb56b','#ffe680','#a6dd84','#7edbd0','#8cc2ff','#e3b3ff','#d9b28c','#f3f0fa'];
+const COAT=[['#ff9d45','#d96f1e'],['#8a8fa8','#62667e'],['#fff','#d8d2e6'],['#3b3550','#5a5276'],['#f7d9a8','#d6a860'],['#a8683c','#7d4824'],['#ffb870','#fff'],['#c3c8d8','#8f95ad'],['#5d4a86','#836fb0']];
+const cat=(k,sad)=>{const[a,b]=COAT[k],e=k===3||k===8?'#ffe14d':'#1d1a33';return `<svg class="cat" style="--d:${k*.06}s" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="57" rx="21" ry="4" fill="#2f1b5730"/><path d="M9 9l14 9h18l14-9v27q0 20-23 20T9 36z" fill="${a}"/><path d="M13 16l1 9 7-5zM51 16l-1 9-7-5z" fill="#ff9aa8"/><path d="M27 18v7M32 18v9M37 18v7" stroke="${b}" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="32" cy="44" rx="11" ry="7" fill="#fff" opacity=".85"/>${sad?`<path d="M18 30l8 5-8 4M46 30l-8 5 8 4" fill="none" stroke="${e}" stroke-width="3.4" stroke-linecap="round"/>`:`<circle cx="22" cy="34" r="4.200" fill="${e}"/><circle cx="42" cy="34" r="4.200" fill="${e}"/><circle cx="23.400" cy="32.500" r="1.400" fill="#fff"/><circle cx="43.400" cy="32.500" r="1.400" fill="#fff"/>`}<path d="M28.500 40h7L32 44z" fill="#e0476a"/><path d="M32 44q-3 5-7 2M32 44q3 5 7 2" fill="none" stroke="#1d1a33" stroke-width="2.200" stroke-linecap="round"/></svg>`};
+const X='<svg class="m" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="#2f1b57" stroke-width="4" stroke-linecap="round"/></svg>';
+const RULE='Satu kucing untuk setiap baris, lajur dan warna. Kucing tak boleh bersentuhan, menyerong pun tak boleh.';
+let s,h=[],lv=mem.get('meow-lv')??0,auto=mem.get('meow-auto')??true,busy=false;
+const G=shell({id:'meow',title:'Meowdoku',scoreName:'Kucing',bestName:'Selesai',manualBest:true,how:'Klik sekali untuk tanda X, klik lagi sekali untuk letak kucing. '+RULE,
+ start(){const m=make(LV[lv][1]);s={lv,...m,cats:[],x:[],li:3,hi:3};h=[];busy=false;say(RULE);build()},save:()=>s,load(v){s=v;lv=s.lv;h=[];busy=false;if(!s.cats.length&&!s.x.length&&singles(s.g,s.n)!==2)Object.assign(s,make(s.n));say(RULE);build()}});
+function around(i){s.g.forEach((_,j)=>{if(j!==i&&!s.cats.includes(j)&&!s.x.includes(j)&&clash(i,j))s.x.push(j)})}
+function say(t){$('say').textContent=t}
+function build(){
+  const n=s.n;$('wr').classList.remove('won');$('bd').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  $('lv').innerHTML=LV.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===lv}">${l[0]}</button>`).join('');
+  $('bd').innerHTML=s.g.map((k,i)=>`<button data-i="${i}" style="background:${COL[k]};border-right-width:${i%n<n-1&&s.g[i+1]!==k?3:0}px;border-bottom-width:${i<n*n-n&&s.g[i+n]!==k?3:0}px"></button>`).join('');
+  draw();
+}
+function draw(){
+  [...$('bd').children].forEach((b,i)=>{const c=s.cats.includes(i),v=c?'c':s.x.includes(i)?'x':'';if(b.dataset.v!==v){b.dataset.v=v;b.innerHTML=c?cat(s.g[i]):v?X:''}b.setAttribute('aria-label',`Baris ${Math.floor(i/s.n)+1}, lajur ${i%s.n+1}: ${c?'kucing':v?'X':'kosong'}`)});
+  $('sc').textContent=s.cats.length+'/'+s.n;$('un').disabled=!h.length;$('hi').disabled=!s.hi;$('hi').textContent=`Petunjuk (${s.hi})`;$('au').setAttribute('aria-pressed',auto);
+  $('hp').setAttribute('aria-label',s.li+' nyawa');$('hp').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 22"><path d="M12 21Q-3 11 2 4 7-2 12 5 17-2 22 4 27 11 12 21z" fill="${i<s.li?'#f0325f':'#2f1b5733'}"/></svg>`).join('');
+}
+const right=i=>s.p[Math.floor(i/s.n)]===i%s.n;
+const clash=(i,j)=>{const n=s.n,a=Math.floor(i/n),b=Math.floor(j/n);return a===b?'baris':i%n===j%n?'lajur':s.g[i]===s.g[j]?'warna':Math.abs(a-b)<2&&Math.abs(i%n-j%n)<2?'sentuh':''};
+const snap=()=>{h.push([...s.x]);if(h.length>40)h.shift()};
+function put(i){
+  if(s.cats.includes(i))return;
+  if(!right(i)){
+    const j=s.cats.find(j=>clash(i,j)),w=j!=null&&clash(i,j);s.li--;busy=true;const b=$('bd').children[i];b.classList.add('bad');b.dataset.v='!';b.innerHTML=cat(s.g[i],true);
+    say(w==='sentuh'?'Kucing ni bersentuhan dengan kucing lain.':w?`Dah ada kucing dalam ${w} yang sama.`:'Bukan kat sini. Kalau letak sini, kucing lain tak cukup tempat.');G.beep(150,.3,'sawtooth');
+    if(!s.x.includes(i))s.x.push(i);
+    setTimeout(()=>{b.classList.remove('bad');busy=false;draw()},750);const k=s.li;draw2();if(k<=0)G.over('Kucing merajuk!',{score:false,text:'Nyawa dah habis. Cuba puzzle baru.'});else G.keep();return;
+  }
+  h=[];s.cats.push(i);s.x=s.x.filter(j=>j!==i);G.beep(520+s.cats.length*60,.14);
+  if(auto)around(i);
+  draw();say(s.cats.length<s.n?`Meow! Tinggal ${s.n-s.cats.length} kucing lagi.`:'Semua kucing dah dapat tempat!');
+  if(s.cats.length===s.n){G.best(G.best()+1);$('wr').classList.add('won');G.party();G.over('Meow! Selesai!',{score:false,text:`Semua ${s.n} kucing dah dapat tempat, tinggal ${s.li} nyawa.`,next:'Puzzle baru'})}else G.keep();
+}
+function draw2(){const b=[...$('bd').children].find(b=>b.dataset.v==='!'),v=b.innerHTML;draw();b.dataset.v='!';b.innerHTML=v}
+// Klik: kosong ke X ke kucing. Tarik: tanda X pada banyak kotak
+let drag=null;const ok=()=>G.running&&!busy;
+$('bd').onpointerdown=e=>{const b=e.target.closest('[data-i]');if(!b||!ok())return;const i=+b.dataset.i;if(e.button===2){put(i);return}if(e.button)return;drag={i,moved:false};if(e.pointerType!=='mouse')b.releasePointerCapture?.(e.pointerId)};
+$('bd').onpointermove=e=>{if(!drag||!ok())return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]');if(!b)return;const i=+b.dataset.i;if(i===drag.i&&!drag.moved)return;
+  if(!drag.moved){drag.moved=true;snap();mark(drag.i)}mark(i);draw()};
+const mark=i=>{if(!s.cats.includes(i)&&!s.x.includes(i))s.x.push(i)};
+addEventListener('pointerup',()=>{const d=drag;drag=null;if(!d||!ok())return;if(!d.moved)tap(d.i);else G.keep()});
+function tap(i){if(s.cats.includes(i))return;if(s.x.includes(i))put(i);else{snap();s.x.push(i);G.beep(300,.04);draw();G.keep()}}
+$('bd').onkeydown=e=>{const b=e.target.closest('[data-i]');if(!b||!ok())return;const i=+b.dataset.i,n=s.n,d={ArrowUp:-n,ArrowDown:n,ArrowLeft:i%n?-1:0,ArrowRight:i%n<n-1?1:0}[e.key];if(d)$('bd').children[i+d]?.focus();else if(e.key==='Enter'||e.key===' '){e.preventDefault();tap(i)}};
+$('un').onclick=()=>{if(!ok()||!h.length)return;s.x=h.pop();draw();G.keep()};
+$('hi').onclick=()=>{if(!ok()||!s.hi)return;const a=s.p.map((c,r)=>r*s.n+c).filter(i=>!s.cats.includes(i));s.hi--;put(pick(a))};
+$('au').onclick=()=>{auto=!auto;mem.set('meow-auto',auto);draw();say(auto?'Auto X dibuka: kotak yang tak boleh ada kucing ditanda sendiri.':'Auto X ditutup: kau tanda X sendiri.')};
+$('lv').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l==null||busy)return;lv=+l;mem.set('meow-lv',lv);G.fresh()};
+G.boot();
+}
+</script></body></html>

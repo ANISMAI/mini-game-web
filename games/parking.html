@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Parking Sesak</title>
+<style>
+:root{--bg:#f2604a;--ink:#fff;--panel:#c9412d;--acc:#ffd23f;--accink:#4a1508}
+#wr{position:relative;width:100%;aspect-ratio:1;flex:none;padding:12px;border-radius:24px;background:#ffd23f;box-shadow:0 8px 0 #a8321f}
+#wr::before{content:"";position:absolute;inset:0;border-radius:24px;background:repeating-linear-gradient(45deg,#ffd23f 0 14px,#2d3142 14px 28px)}
+#bd{position:relative;width:100%;height:100%;border-radius:13px;background:#4a5068;background-image:linear-gradient(#ffffff26 2px,transparent 2px),linear-gradient(90deg,#ffffff26 2px,transparent 2px);background-size:calc(100%/6) calc(100%/6);touch-action:none}
+#ex{position:absolute;right:-12px;top:33.333%;height:16.667%;width:14px;background:#4a5068;display:grid;place-items:center}
+#ex svg{position:absolute;left:-6px;width:24px;animation:nd .8s infinite alternate}
+.car{position:absolute;padding:0;background:none;border-radius:14px;cursor:grab;transition:left .14s,top .14s}
+.car.dr{transition:none;cursor:grabbing;z-index:3}
+.car svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 0 #0005)}
+.car:hover svg{filter:drop-shadow(0 3px 0 #0005) brightness(1.08)}
+.car.hint{animation:gl .5s 5;z-index:2}
+.car.out{transition:left .8s ease-in;z-index:4}
+.say{background:#fff;color:#4a1508;border-radius:16px;padding:10px 14px;margin:0;font-size:14px;text-align:center;width:100%;min-height:42px}
+@keyframes nd{to{transform:translateX(6px)}}@keyframes gl{50%{box-shadow:0 0 0 5px #ffd23f}}
+@media(max-height:560px){.say{padding:4px 12px;font-size:13px;line-height:1.3;flex:none;display:grid;place-items:center}main{gap:9px}.btn{min-height:38px}#wr{max-width:calc(100vh - 225px)}}
+</style></head><body>
+<main><div class="pad" id="lv"></div><div id="wr"><div id="bd"></div></div><p class="say" id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi">Petunjuk</button></div></main>
+<script src="base.js?v=28"></script>
+<script>
+{
+const DATA=[[
+[".....G.HH..G.AABDF...BDFCC...F..EE..",4],
+["..JJG.LI..G.LIAADKCFBBDKCF..HHCF..EE",4],
+["JJLL..D..BHHDAAB.IEG.KCIEGFKCIEGF...",4],
+["GGHHH.CCCE..AADE..FFD...B.II..B.....",4],
+["BBCCJJ..FFFI.AA.LI.KK.LID..EEEDGGHH.",4],
+[".GG.C.FF..CIAA.HBIDDKHB.EEKH.J.....J",4],
+["....DDFFCB..AACBE.....E..........GG.",4],
+["IIB..JDDB..JAA.CGE..FCGE.HF.GE.H....",4],
+[".C...F.C..GFAA.BGFHHEBD...E.D.....D.",4],
+[".EI....EIH..AAIH..F.BB.GFC...GFC..DD",4],
+["EF...CEF..HCEIAAHC.IK...JIK.DDJBBGG.",4],
+["KI.JJGKIHHHG.IAACGEB..C.EB..DD.BFFF.",4],
+["HII...H.G...AAG..FDDDBBF.....E.CCC.E",4],
+["K.GG..KJJ..LKAAB.LDDIBFFEEIBCC...HH.",4],
+[".CEEDD.C...F.AA..F...BBB....GG......",4],
+["...BB.DDG.H.AAG.H.........EEFF..CCC.",4],
+["......FFF.BCAAG.BC..GD.....DEE......",4],
+["C.....C..BB..AA.DE....DE...FF....GG.",4],
+[".......BGGG.CBAAI.CBFFI.C.HDD.EEH...",4],
+["....GG.....F.AA.BF...EBC...EBC..DD.C",4],
+["..EEHH..DDG.AA..GF..B..F..B..C..B..C",5],
+["..GG.EJDDB.EJAAB.I.FFF.ICCKK.I....HH",5],
+["..BEEG..BF.GAA.F...IDCHHJIDC..J.DC..",5],
+["C.FBBBC.FHHI.DAA.IEDJJ.GE....G.....G",5],
+[".........GDDAACG....CG....C.BB.FFEE.",5],
+["...FFF.DDD.GAAB..G.HBCCC.HII..EE.JJ.",5],
+["....G.B...G.BAA.E...D.E...DFF.CC....",6],
+["CCGG....HIIBAAH.JB..DDJE..FFFE......",6],
+["...IIEGGDD.E.AA..E.HBBFF.H.......CCC",6],
+["FCC..GF....GAAE..G..EDDD..EB.....B..",7]],[
+["G.CBB.G.CIF..AAIFH.E.KDH.EJKD..EJ...",9],
+[".CEEEH.CGG.HAAFJ..KKFJDD...III..BBB.",9],
+[".F..EE.F.CBBAA.C...D.CJIHDKKJIHLL.GG",9],
+["..C.EEFFC.DLG.AADLGI..B.GI..BKJJHH.K",9],
+[".JJ.IILLLBC..AABC.DDD.HHKK.GGE..FF.E",9],
+["....D...EBD.AAEBD...EBFF...CC....GG.",9],
+["....HH..FFDD.AAIG.EE.IG.J..IBBJ.CCC.",9],
+["HH....G..EEEGAAJ....BJCCI.BJ.FI.BDDF",9],
+["....CC...IE.FAAIE.F..IGGF.HHHJBB.DDJ",9],
+["HH....I..D..IAADEGB..DEGBFFF.....CC.",9],
+[".G.CDDFG.CB.FGAAB..........IHH.EEI..",9],
+["..HCCC..H.GGAA.DJF.BBDJF...D.E.III.E",9],
+["DD.....BFFJ.IBAAJ.I..HJ.GC.H..GC.HEE",9],
+["I..GFFI..GDLE.AADLE.KKCLBBB.C...HHJJ",9],
+["..G.DDJJG.H.BLAAH.BLEEKFBLIIKFCC...F",9],
+["KK.BLL.HHBEE..AAJF.DDDJF.C..GI.C..GI",9],
+[".CBBB..C.I...AAIJ.GGDDJFE...HFE...H.",9],
+["...KIIDDDKB..HAABJGH..EJGFF.EJGCC.E.",9],
+["GGHH....FBB.AAFCDJEKKCDJE..C..E.III.",9],
+["CC.DDB.FFF.B..AA.B..HH..JJJGEEII.G..",9],
+["...BBB.C...E.CAAGE...DGH...DGH...DFF",9],
+[".EEJBBFFFJ....AAD.C...DIC.HGGIC.H...",9],
+["..IIIC.JJJHCE.AAHCE..GDDBFFGK.BLLGK.",9],
+["B..GGCBFF..C..AA.C..HHH...DEEE..DIII",9],
+["..HHH.DDBFFFAAB.GE.CCCGE...KIIJJ.K..",9],
+[".GGHHB...C.B.AAC..DDIIFL..JJFLKK.EEE",9],
+["JEEKKBJ...CB..AACBI.HHFFI...GGIDDD..",9],
+["........EBBBAAEF..H..FIDHGGCID...C..",10],
+[".FF.....GG.DKAA..DKHCCCDJHBBIIJLLEEE",10],
+["DDEEEKII.B.KAAGBLHCCG.LH..FFF.JJ....",12]],[
+["LLIIE...C.EDAAC..D..FGGG..FKBB.HHKJJ",15],
+["HHIIBMDDLLBM..AABM..EKGG..EKJJ.CCFF.",15],
+["EJBBHFEJ.CHFEAACGD...IGD...I........",15],
+["..EE....JBB.AAJC...FJCHH.FIIG.DD..G.",15],
+["G.BBHHG..DDDAA..CFEEE.CF..I.CF..I.JJ",15],
+["CCCE.....EDD..AAIGKJJJIGKB.HLFKB.HLF",15],
+["BBIII.......KAA.GEKHHHGE..JDCCFFJDLL",16],
+["..H.....HD...AADE.BB.DE..GFFE..G.CC.",16],
+["BBCGG...C.JJAACIH.FEEIH.F.....KK.DD.",16],
+[".FBBCI.F..CIAAJGD...JGD...EK..HHEK..",16],
+[".J..CCLJBBBKLAAD.KE..D.GE.IFFG..IHHH",16],
+["GJJJI.G.CCI.AAH.I...HBBDEEEF.D...F.D",16],
+[".......CJJ.B.CAA.B.DGG.BED.FIIEHHF..",16],
+["FFF.HD.K..HD.KAA.DEEGI..L.GIBBLJJCCC",16],
+["....E.DD..E.AA..G.I.CCG.I.HFFFBBH...",16],
+["..DD....IC..AAICEB...CEBFJGGH.FJ..H.",17],
+[".LDDHC.LIGHCAAIG.KE.BJJKE.BF..E.BF..",17],
+["...IB.HHHIB.AAG...KKG...JCCLLDJEEFFD",17],
+["BBH.DGI.H.DGI.AADG..C.....C.JJ..FFEE",17],
+["..DBBBE.DHF.EAAHF.GGGIKCJL.IKCJL...C",17],
+["..I.....IED.AAHEDBFFHCJBGKKCJ.G.....",18],
+[".FLL.CHFBB.CHAAK.DGJJK.DG..EEEG...II",18],
+["......E..BF.EAABF.CCIBF..HIDD..HGG..",19],
+["GGCDH.F.CDHJF.AAHJ..K.....K.EE..IIBB",19],
+["JJJKKC..GLLCAAGB.CDFFBHHDEEE..MMMII.",21],
+["CC..B.I.KKBJI.AABJL.DHHJL.DGEEFFFG..",21],
+["MMKD...LKDCC.LAAJEIII.JE...HHG.FFBBG",22],
+["MIIILLMK.JJH.KAAEHCC.GEHD..GFFD..BBB",22],
+["FFFBJDIIGBJDAAG..C.....CK.HHLLK...EE",23],
+["....KK.GGHHF.EAACF.EDDCF..LIJJBBLI..",24]]];
+const NM=['Senang','Biasa','Susah'],COL=[['#f0374a','#b81f31','merah'],['#3f8cf0','#2766bf','biru'],['#ffc72e','#d69a0c','kuning'],['#43c59e','#279a78','hijau'],['#b07bf0','#8451c9','ungu'],['#ff9040','#d66a1c','oren'],['#ff8fbf','#d9649a','pink'],['#e9edf7','#b3bbd0','putih'],['#5ed3ee','#2fa6c4','biru muda'],['#a87650','#7d5233','coklat'],['#9be15d','#6fb534','hijau muda'],['#8a93ad','#646d88','kelabu'],['#d6cf9a','#aaa268','krim']];
+let p=mem.get('parking')||{lv:0,i:[0,0,0],won:0},s,drag=null,busy=false;
+const G=shell({id:'parking',title:'Parking Sesak',scoreName:'Langkah',bestName:'Selesai',manualBest:true,how:'Tarik kereta ke depan atau belakang. Bagi laluan supaya kereta merah kucing boleh keluar di kanan.',
+ start(){const[bd,min]=DATA[p.lv][p.i[p.lv]%DATA[p.lv].length],m={};[...bd].forEach((k,i)=>{if(k!=='.')(m[k]??=[]).push(i)});s={c:Object.keys(m).sort().map(k=>{const a=m[k],h=a[1]-a[0]===1;return{h,l:a.length,f:h?Math.floor(a[0]/6):a[0]%6,p:h?a[0]%6:Math.floor(a[0]/6)}}),min,n:0,u:[]};busy=false;build();say(`Keluarkan kereta merah. Paling sikit ${min} langkah.`)},
+ save:()=>s,load(v){s=v;busy=false;build();say(`Sambung balik. Paling sikit ${s.min} langkah.`)}});
+const say=t=>$('say').textContent=t;
+const occ=(c,skip)=>{const o=Array(36).fill(false);c.forEach((k,i)=>{if(i!==skip)for(let q=0;q<k.l;q++)o[k.h?k.f*6+k.p+q:(k.p+q)*6+k.f]=true});return o};
+const span=i=>{const k=s.c[i],o=occ(s.c,i),at=q=>k.h?k.f*6+q:q*6+k.f;let a=k.p,b=k.p;while(a>0&&!o[at(a-1)])a--;while(b+k.l<6&&!o[at(b+k.l)])b++;return[a,b]};
+function art(k,i){
+  const[a,b]=COL[i%13],L=k.l*60,truck=k.l===3,w='#24304a';
+  const g=`<rect x="12" y="4" width="13" height="52" rx="4" fill="#1d1a2b"/><rect x="${L-28}" y="4" width="13" height="52" rx="4" fill="#1d1a2b"/>`+(truck?
+   `<rect x="5" y="8" width="${L-58}" height="44" rx="6" fill="${b}"/><rect x="9" y="12" width="${L-66}" height="36" rx="4" fill="${a}"/><path d="M36 12v36M64 12v36M92 12v36" stroke="${b}" stroke-width="3"/><rect x="${L-50}" y="8" width="45" height="44" rx="11" fill="${a}"/><path d="M${L-31} 14h9q7 16 0 32h-9z" fill="${w}"/>`:
+   `<rect x="5" y="8" width="${L-10}" height="44" rx="15" fill="${b}"/><rect x="5" y="8" width="${L-10}" height="40" rx="15" fill="${a}"/><path d="M74 14q14 16 0 32l-9-5V19z" fill="${w}"/><path d="M27 15q-7 15 0 30l8-5V20z" fill="${w}"/><rect x="35" y="14" width="30" height="32" rx="7" fill="${b}" opacity=".55"/><path d="M40 11.500h22M40 48.500h22" stroke="${w}" stroke-width="4" stroke-linecap="round"/>`)
+   +`<rect x="${L-11}" y="13" width="6" height="9" rx="3" fill="#fff6b0"/><rect x="${L-11}" y="38" width="6" height="9" rx="3" fill="#fff6b0"/><rect x="5" y="14" width="4" height="8" rx="2" fill="#ff4d4d"/><rect x="5" y="38" width="4" height="8" rx="2" fill="#ff4d4d"/>`
+   +(i?'':'<path d="M37 16l9 5h10l9-5v17q0 12-14 12T37 33z" fill="#ffa24d" stroke="#fff" stroke-width="2"/><circle cx="46" cy="31" r="2.400" fill="#1d1a33"/><circle cx="56" cy="31" r="2.400" fill="#1d1a33"/><path d="M49 35h4l-2 2.500z" fill="#c4413c"/>');
+  return k.h?`<svg viewBox="0 0 ${L} 60" aria-hidden="true">${g}</svg>`:`<svg viewBox="0 0 60 ${L}" aria-hidden="true"><g transform="translate(0 ${L}) rotate(-90)">${g}</g></svg>`;
+}
+const U=100/6,set=(e,k,q=k.p)=>{e.style.left=(k.h?q:k.f)*U+'%';e.style.top=(k.h?k.f:q)*U+'%'};
+function build(){
+  $('lv').innerHTML=NM.map((n,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===p.lv}">${n} ${p.i[i]%DATA[i].length+1}</button>`).join('');
+  $('bd').innerHTML=s.c.map((k,i)=>`<button class="car" data-i="${i}" aria-label="Kereta ${COL[i%13][2]}" style="width:${(k.h?k.l:1)*U}%;height:${(k.h?1:k.l)*U}%">${art(k,i)}</button>`).join('')+'<div id="ex"><svg viewBox="0 0 24 24"><path d="M4 12h14M12 5l7 7-7 7" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';draw();
+}
+function draw(){s.c.forEach((k,i)=>set($('bd').children[i],k));$('sc').textContent=s.n;G.best();$('un').disabled=!s.u.length}
+function move(i,q){
+  const k=s.c[i];if(q===k.p){draw();return}const z=s.u.at(-1);if(z?.[0]===i){if(z[1]===q){s.u.pop();s.n--}}else{s.u.push([i,k.p]);s.n++}k.p=q;G.beep(260+q*40,.07);draw();
+  if(i===0&&q===4){busy=true;p.i[p.lv]++;p.won++;mem.set('parking',p);G.best(p.won);G.beep(700,.3);const e=$('bd').children[0];e.classList.add('out');requestAnimationFrame(()=>e.style.left='125%');G.party();G.over('Berjaya keluar!',{score:false,text:`Siap dalam ${s.n} langkah. Paling sikit ${s.min}.${s.n<=s.min?' Sempurna!':''}`,next:'Parking seterusnya'})}
+  else{say(s.n<s.min?`Paling sikit ${s.min} langkah.`:'Kalau tersangkut, tekan Petunjuk.');G.keep()}
+}
+const ok=()=>G.running&&!busy;
+$('bd').onpointerdown=e=>{const b=e.target.closest('.car');if(!b||!ok()||e.button)return;const i=+b.dataset.i,k=s.c[i];drag={i,b,z:$('bd').clientWidth/6,o:k.h?e.clientX:e.clientY,r:span(i),q:k.p};b.classList.add('dr');b.classList.remove('hint');$('bd').setPointerCapture(e.pointerId)};
+$('bd').onpointermove=e=>{if(!drag)return;const k=s.c[drag.i];drag.q=Math.max(drag.r[0],Math.min(drag.r[1],k.p+((k.h?e.clientX:e.clientY)-drag.o)/drag.z));set(drag.b,k,drag.q)};
+$('bd').onpointerup=$('bd').onpointercancel=()=>{if(!drag)return;const g=drag;drag=null;g.b.classList.remove('dr');move(g.i,Math.round(g.q))};
+$('bd').onkeydown=e=>{const b=e.target.closest('.car');if(!b||!ok())return;const i=+b.dataset.i,k=s.c[i],d=k.h?{ArrowLeft:-1,ArrowRight:1}[e.key]:{ArrowUp:-1,ArrowDown:1}[e.key];if(!d)return;const[a,z]=span(i),q=k.p+d;if(q>=a&&q<=z)move(i,q)};
+$('un').onclick=()=>{if(!ok()||!s.u.length)return;const[i,q]=s.u.pop();s.c[i].p=q;s.n--;draw();G.keep()};
+// Cari jalan paling pendek dari susunan sekarang
+function solve(){
+  const c=s.c,st=c.map(k=>k.p),seen=new Set([st.join('')]),Q=[[st,null]];
+  for(let a=0;a<Q.length;a++){const[P,first]=Q[a],o=occ(c.map((k,i)=>({...k,p:P[i]})));
+    for(let i=0;i<c.length;i++){const k=c[i],at=q=>k.h?k.f*6+q:q*6+k.f,to=[];for(let q=P[i]-1;q>=0&&!o[at(q)];q--)to.push(q);for(let q=P[i]+k.l;q<6&&!o[at(q)];q++)to.push(q-k.l+1);
+      for(const q of to){const N=P.slice();N[i]=q;const z=N.join('');if(seen.has(z))continue;seen.add(z);const f=first||[i,q];if(i===0&&q===4)return f;Q.push([N,f])}}}
+}
+$('hi').onclick=()=>{if(!ok())return;const m=solve();if(!m)return;const[i,q]=m,k=s.c[i],n=q-k.p,e=$('bd').children[i];document.querySelectorAll('.hint').forEach(q=>q.classList.remove('hint'));void e.offsetWidth;e.classList.add('hint');say(`Gerakkan ${k.l===3?'lori':'kereta'} ${COL[i%13][2]} ke ${k.h?(n>0?'kanan':'kiri'):(n>0?'bawah':'atas')}, ${Math.abs(n)} kotak.`)};
+$('lv').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l==null||busy||+l===p.lv)return;p.lv=+l;mem.set('parking',p);G.fresh()};
+G.boot();
+}
+</script></body></html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Dam</title>
+<style>
+:root{--bg:#7fc8a9;--ink:#3a2030;--panel:#d9f2e6;--acc:#a8324a;--accink:#fff}
+button:focus-visible{outline-color:#3a2030}
+main{gap:11px;padding-bottom:10px}
+#say{margin:0;font-size:17px;line-height:22px;min-height:44px;display:grid;place-items:center;text-align:center}
+#bx{width:100%;flex:0 1 auto;display:grid;place-items:center;min-height:0}
+#sv{display:block;width:100%;border-radius:24px;box-shadow:0 8px 0 #4f9a7b;touch-action:none}
+.pc{transition:transform .26s cubic-bezier(.4,0,.3,1);cursor:pointer}.pc.drag{transition:none;cursor:grabbing}
+.pc>g{transition:transform .15s}.pc.can:hover>g,.pc.sel>g{transform:translateY(-4px) scale(1.07)}
+.gone{animation:gn .3s forwards;pointer-events:none}@keyframes gn{to{opacity:0;transform:scale(.2)}}.gone>g{animation:gn .3s forwards}
+.to{cursor:pointer}.to circle{animation:pl 1.1s infinite;transform-box:fill-box;transform-origin:center}@keyframes pl{50%{transform:scale(1.25)}}
+.row{display:flex;justify-content:space-between;width:100%;gap:10px;align-items:center;font-size:16px;font-weight:800}
+.row span{display:flex;align-items:center;gap:7px;padding:7px 14px 7px 8px;border-radius:18px;background:var(--panel)}.row svg{width:34px;height:34px}.row .on{background:#fff;outline:3px solid #a8324a}
+@media(max-height:640px){main{gap:7px}.btn{min-height:38px}#say{font-size:14px;line-height:18px;min-height:20px;flex:none}#bx{flex:none;max-width:calc(100vh - 252px)}.row{font-size:14px}.row span{padding:3px 12px 3px 6px}.row svg{width:26px;height:26px}}@media(max-height:520px){#bx{max-width:calc(100vh - 218px)}#rw{display:none}}
+</style></head><body>
+<main><div class="pad" id="lv"></div><div class="row" id="rw"></div><div id="bx"><svg id="sv" viewBox="0 0 376 376"></svg></div><p id="say" role="status"></p><div class="pad"><button class="btn" id="un">Undur</button><button class="btn" id="hi">Petunjuk</button></div></main>
+<script src="base.js?v=28"></script><script src="dam-otak.js?v=25"></script>
+<script>
+{
+const LV=['Senang','Biasa','Susah'],AI=[[2,60,90],[4,150,0],[9,650,0]],sv=$('sv');
+// Kucing (pemain) dan tikus (AI)
+const cat='<path d="M-14-3L-15-17-5-11Q0-13 5-11L15-17 14-3Q15 12 0 13-15 12-14-3z" fill="#ffb35c" stroke="#3a2030" stroke-width="2" stroke-linejoin="round"/><path d="M-3-11v5M3-11v5" stroke="#d9702a" stroke-width="2.4" stroke-linecap="round"/><circle cx="-6" cy="-1" r="2.300" fill="#3a2030"/><circle cx="6" cy="-1" r="2.300" fill="#3a2030"/><path d="M-2.500 3h5L0 5.500z" fill="#e2506a"/><path d="M0 5.500Q-3 9-6 7M0 5.500Q3 9 6 7" fill="none" stroke="#3a2030" stroke-width="1.700" stroke-linecap="round"/>';
+const rat='<circle cx="-11" cy="-10" r="7.500" fill="#cfd6ea" stroke="#3a2030" stroke-width="2"/><circle cx="11" cy="-10" r="7.500" fill="#cfd6ea" stroke="#3a2030" stroke-width="2"/><circle cx="-11" cy="-10" r="3.800" fill="#ff9fb8"/><circle cx="11" cy="-10" r="3.800" fill="#ff9fb8"/><path d="M0-10Q15-9 12 3 7 13 0 13-7 13-12 3-15-9 0-10z" fill="#cfd6ea" stroke="#3a2030" stroke-width="2"/><circle cx="-5" cy="-1" r="2.300" fill="#3a2030"/><circle cx="5" cy="-1" r="2.300" fill="#3a2030"/><circle cx="0" cy="6.500" r="2.800" fill="#e2506a"/><path d="M-5 7l-8-1M-5 9l-7 3M5 7l8-1M5 9l7 3" stroke="#3a2030" stroke-width="1.200" stroke-linecap="round"/>';
+const crown='<path d="M-10-12L-13-25-5-19 0-28 5-19 13-25 10-12z" fill="#ffd84a" stroke="#3a2030" stroke-width="2" stroke-linejoin="round"/>';
+const disc=v=>`<ellipse cy="4" rx="19.500" ry="19" fill="#3a203055"/><circle cy="2.500" r="19" fill="${v>0?'#a8324a':'#2f4a8a'}"/><circle r="19" fill="${v>0?'#e85a6a':'#5b7fd0'}" stroke="#3a2030" stroke-width="2"/><circle r="15.500" fill="${v>0?'#ff9aa0':'#8fb0f0'}"/><g transform="translate(0 1.500) scale(.86)">${v>0?cat:rat}</g>${Math.abs(v)===2?`<g transform="translate(0 -3) scale(.95)">${crown}</g>`:''}`;
+let p=mem.get('dam')||{lv:0},s=null,sel=null,hop=0,busy=false,drag=null,tk=0;
+const G=shell({id:'dam',title:'Dam',scoreName:'Dimakan',bestName:'Menang',manualBest:true,how:'Gerak serong ke depan. Lompat atas tikus untuk makan dia. Sampai hujung, kucing jadi raja dan boleh gerak jauh.',
+ start(){tk++;s={b:damStart(),u:[],q:0};sel=null;busy=false;drag=null;all();turn()},save(){return s&&{b:s.b,u:s.u.slice(-20),q:s.q,w:busy}},load(v){s=v;if(!v.w){all();return turn()}busy=true;all();say('Tikus tengah fikir...');const me=tk;setTimeout(()=>{if(me===tk)foe()},500)}});
+const xy=i=>[8+45*(i&7)+22.5,8+45*(i>>3)+22.5],q=(a)=>sv.querySelector(a),say=t=>$('say').textContent=t,cnt=o=>s.b.filter(v=>v*o>0).length;
+let mv=[];
+function all(){
+  sv.innerHTML='<rect width="376" height="376" fill="#8a4a34"/><rect x="5" y="5" width="366" height="366" rx="6" fill="#5e2f24"/>'+Array.from({length:64},(_,i)=>{const r=i>>3,c=i&7;return`<rect data-q="${i}" x="${8+45*c}" y="${8+45*r}" width="45" height="45" fill="${(r+c)%2?'#b9764a':'#ffe9c4'}"/>${(r+c)%2?`<path d="M${14+45*c} ${20+45*r}q14-5 32 0M${14+45*c} ${40+45*r}q16 5 32 0" stroke="#a5653c" stroke-width="1.800" fill="none" pointer-events="none"/>`:''}`}).join('')+'<g id="mk"></g><g id="ps"></g><g id="tg"></g>';
+  $('ps').innerHTML=s.b.map((v,i)=>v?piece(i,v):'').join('');info();
+}
+const piece=(i,v)=>{const[x,y]=xy(i);return`<g class="pc" data-p="${i}" style="transform:translate(${x}px,${y}px)"><g>${disc(v)}</g></g>`};
+function info(){
+  $('lv').innerHTML=LV.map((n,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===p.lv}">${n}</button>`).join('');$('sc').textContent=12-cnt(-1);
+  const f=v=>`<svg viewBox="-21 -21 42 44">${disc(v)}</svg>`;$('rw').innerHTML=`<span class="${busy?'':'on'}">${f(1)}Kau: ${cnt(1)}</span><span class="${busy?'on':''}">${f(-1)}Tikus: ${cnt(-1)}</span>`;$('un').disabled=busy||!s.u.length;$('hi').disabled=busy;mem.set('dam',p);
+}
+function turn(){
+  sel=null;hop=0;busy=false;mv=damMoves(s.b,1);info();if(!mv.length)return over(false);if(s.q>=60)return tie();
+  say(mv[0].x.length?'Kau boleh makan! Wajib makan kucing yang bertanda.':'Giliran kau. Pilih kucing yang bertanda.');marks();
+}
+function marks(hint){
+  const from=[...new Set(mv.map(m=>m.p[0]))];sv.querySelectorAll('.pc').forEach(e=>{const i=+e.dataset.p;e.classList.toggle('can',!busy&&(sel===null?from.includes(i):false));e.classList.toggle('sel',sel!==null&&i===sel.at)});
+  $('mk').innerHTML=busy?'':(sel===null?from:hop?[sel.at]:from).map(i=>{const[x,y]=xy(i);return`<rect x="${x-21}" y="${y-21}" width="42" height="42" rx="10" fill="${sel&&i===sel.at?'#ffe14d':'#ffe14d55'}" stroke="#ffe14d" stroke-width="3"/>`}).join('');
+  $('tg').innerHTML=busy||sel===null?'':[...new Set(sel.m.map(m=>m.p[hop+1]))].map(i=>{const[x,y]=xy(i);return`<g class="to" data-t="${i}"><rect x="${x-22}" y="${y-22}" width="45" height="45" fill="transparent"/><circle cx="${x}" cy="${y}" r="10" fill="#7dff9a" stroke="#1d6b3a" stroke-width="3"/></g>`}).join('');
+}
+function choose(i){const m=mv.filter(m=>m.p[0]===i);if(!m.length){if(s.b[i]>0)say(mv[0].x.length?'Kucing lain wajib makan dulu.':'Kucing ni tak boleh gerak sekarang.');return false}sel={at:i,m};hop=0;marks();return true}
+const el=i=>q(`.pc[data-p="${i}"]:not(.gone)`);
+function put(e,i){const[x,y]=xy(i);e.style.transform=`translate(${x}px,${y}px)`;e.dataset.p=i;$('ps').append(e)}
+const eaten=(a,t,x)=>x.find(i=>{const dr=Math.sign((t>>3)-(a>>3)),dc=Math.sign((t&7)-(a&7));let r=(a>>3)+dr,c=(a&7)+dc;while(r*8+c!==t&&r>=0&&r<8&&c>=0&&c<8){if(r*8+c===i)return true;r+=dr;c+=dc}return false});
+function jump(a,t,m){const e=el(a),k=m.x.length?eaten(a,t,m.x):null;void e.getBoundingClientRect();put(e,t);G.beep(k!=null?300:480,.07);if(k!=null)setTimeout(()=>{el(k)?.classList.add('gone');G.beep(620,.09)},150)}
+function go(t){
+  const m=sel.m.filter(m=>m.p[hop+1]===t);if(!m.length)return;jump(sel.at,t,m[0]);hop++;sel={at:t,m};const more=m.filter(m=>m.p.length>hop+1);
+  if(!more.length)return done(m[0]);
+  say('Boleh makan lagi! Teruskan.');sel.m=more;$('mk').innerHTML=$('tg').innerHTML='';const n=new Set(more.map(m=>m.p[hop+1])),me=tk;setTimeout(()=>{if(me!==tk||!sel)return;n.size===1?go([...n][0]):marks()},n.size===1?330:200);
+}
+const sync=()=>{$('ps').innerHTML=s.b.map((v,i)=>v?piece(i,v):'').join('')};
+function done(m){
+  s.u.push(s.b);s.q=m.x.length||Math.abs(s.b[m.p[0]])===1?0:s.q+1;const was=s.b[m.p[0]];s.b=damPlay(s.b,m);const up=was===1&&s.b[m.p.at(-1)]===2;sel=null;busy=true;marks();info();const me=tk;
+  if(up){say('Kucing kau jadi raja!');[523,659,784].forEach((f,i)=>setTimeout(G.beep,200+i*90,f,.12))}else say('Tikus tengah fikir...');
+  setTimeout(()=>{if(me!==tk)return;sync();setTimeout(()=>{if(me===tk)foe()},up?500:120)},430);
+}
+function foe(){
+  const L=AI[p.lv],m=damBest(s.b,-1,L[0],L[1],L[2]);if(!m)return over(true);const me=tk;let h=0;
+  const step=()=>{if(me!==tk)return;jump(m.p[h],m.p[h+1],m);h++;setTimeout(()=>{if(me!==tk)return;if(h<m.p.length-1)return step();s.q=m.x.length||Math.abs(s.b[m.p[0]])===1?0:s.q+1;s.b=damPlay(s.b,m);sync();turn();const[a,b]=[m.p[0],m.p.at(-1)].map(xy);$('mk').insertAdjacentHTML('afterbegin',`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#8fb0f0" stroke-width="7" stroke-linecap="round" opacity=".65"/>`)},400)};step();
+}
+function over(w){busy=true;info();$('mk').innerHTML=$('tg').innerHTML='';if(w){G.best(G.best()+1);G.party();G.over('Kucing menang!',{score:false,text:`Kau kalahkan tikus tahap ${LV[p.lv]}.`})}else G.over('Tikus menang!',{score:false,text:'Tak apa, cuba lagi. Petunjuk boleh tolong.'})}
+function tie(){busy=true;info();G.over('Seri!',{score:false,text:'Lama dah tak ada yang makan.'})}
+const at=e=>{const m=sv.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]},sq=([x,y])=>x<8||y<8||x>=368||y>=368?-1:Math.floor((y-8)/45)*8+Math.floor((x-8)/45);
+sv.addEventListener('pointerdown',e=>{if(!s||busy||!G.running)return;const a=at(e),i=sq(a);if(i<0)return;if(sel&&sel.m.some(m=>m.p[hop+1]===i)){go(i);return}if(hop)return;if(s.b[i]>0){if(choose(i))drag={i,e:el(i),x:e.clientX,y:e.clientY,on:false}}else if(sel){sel=null;marks()}});
+addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;if(!drag.on){drag.on=true;drag.e.classList.add('drag');$('ps').append(drag.e)}const[x,y]=at(e);drag.e.style.transform=`translate(${x}px,${y-5}px)`});
+addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d?.on)return;d.e.classList.remove('drag');const i=sq(at(e));if(sel&&sel.m.some(m=>m.p[1]===i))go(i);else put(d.e,d.i)});
+$('lv').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l==null||+l===p.lv)return;p.lv=+l;mem.set('dam',p);G.fresh()};
+$('un').onclick=()=>{if(busy||hop||!s.u.length)return;s.b=s.u.pop();s.q=0;sync();turn()};
+$('hi').onclick=()=>{if(busy||hop)return;const m=damBest(s.b,1,7,350);if(!m)return;choose(m.p[0]);const[x,y]=xy(m.p[1]);$('tg').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#fff" stroke-width="4" pointer-events="none"/>`);say(m.x.length?'Makan tikus ni.':'Cuba gerak ke bulatan putih.')};
+G.boot();
+}
+</script></body></html>

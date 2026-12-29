@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Ular</title>
+<style>:root{--bg:#2f8f4e;--ink:#fff;--panel:#1f7039;--acc:#ff6b57;--accink:#fff}.dp{display:grid;grid-template-columns:repeat(3,64px);gap:7px;flex:none}.dp .key{height:48px}</style>
+</head><body>
+<main><div class="cv" id="cv" data-multi="1"></div><div class="dp"><span></span><button class="key" data-d="up" aria-label="Atas"></button><span></span><button class="key" data-d="left" aria-label="Kiri"></button><button class="key" data-d="down" aria-label="Bawah"></button><button class="key" data-d="right" aria-label="Kanan"></button></div></main>
+<script src="base.js?v=28"></script>
+<script>
+{
+const W=15,H=20,C=24,V={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+let s,acc=0,mouth=0;
+const G=shell({id:'ular',title:'Ular',rt:true,how:'Makan buah, jadi panjang. Dinding boleh tembus, tapi jangan langgar badan sendiri. Guna anak panah atau butang.',
+ start(){s={sn:[[6,10],[5,10],[4,10]],pt:[3,10],d:[1,0],q:[],n:0,sc:0};food();acc=0},save:()=>s,load(v){s=v;s.q=[];G.score(s.sc)}});
+const {c,x}=G.canvas(W*C,H*C);
+function food(){let f;do f=[rnd(W),rnd(H)];while(s.sn.some(p=>p[0]===f[0]&&p[1]===f[1]));s.f={x:f[0],y:f[1],k:s.n%6===5?4:rnd(4)}}
+function turn(n){if(!G.running)return;const v=V[n],l=s.q.at(-1)||s.d;if(v[0]===-l[0]&&v[1]===-l[1]||v[0]===l[0]&&v[1]===l[1])return;if(s.q.length<3)s.q.push(v)}
+const FC=['#e8372c','#ff9320','#8e44c9','#ffd23c','#ffe14d'];
+function step(){
+  s.d=s.q.shift()||s.d;const h=[(s.sn[0][0]+s.d[0]+W)%W,(s.sn[0][1]+s.d[1]+H)%H],eat=h[0]===s.f.x&&h[1]===s.f.y;
+  const body=eat?s.sn:s.sn.slice(0,-1);
+  if(body.some(p=>p[0]===h[0]&&p[1]===h[1])){acc=1;fx.burst(s.sn[0][0]*C+12,s.sn[0][1]*C+12,'#fff',18);G.beep(140,.4,'sawtooth');G.over('Alamak, tergigit badan!');return}
+  s.sn.unshift(h);
+  if(eat){const g=s.f.k===4?5:1;s.pt=s.sn.at(-1);s.n++;s.sc+=g;G.score(s.sc);G.beep(500+g*80,.1);fx.burst(h[0]*C+12,h[1]*C+12,FC[s.f.k],12);fx.text(h[0]*C+12,h[1]*C,'+'+g);mouth=.2;food()}
+  else s.pt=s.sn.pop();
+}
+const sp=()=>Math.max(.075,.155-s.n*.0022);
+function fruit(f,t){
+  x.save();x.translate(f.x*C+12,f.y*C+12);const k=1+Math.sin(t*5)*.06;x.fillStyle='#17552b55';x.beginPath();x.ellipse(1,11,9,3.5,0,0,7);x.fill();x.scale(k,k);
+  if(f.k===4){x.beginPath();for(let i=0;i<10;i++){const r=i%2?6:13,a=i*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.lineJoin='round';x.lineWidth=4;x.strokeStyle=x.fillStyle='#ffe14d';x.fill();x.stroke();dot(x,-3,-1,1.6,'#6b4a00');dot(x,3,-1,1.6,'#6b4a00')}
+  else if(f.k===2){for(const p of[[-5,-3],[5,-3],[0,-3],[-3,3],[3,3],[0,8]])dot(x,p[0],p[1],4.6,'#8e44c9');for(const p of[[-6,-4],[4,-4],[-4,2]])dot(x,p[0],p[1],1.4,'#d3a5f2')}
+  else if(f.k===3){x.lineWidth=8;x.lineCap='round';x.strokeStyle='#ffd23c';x.beginPath();x.arc(4,-8,13,1.2,2.9);x.stroke();x.lineWidth=2;x.strokeStyle='#e0a800';x.beginPath();x.arc(4,-8,15,1.3,2.7);x.stroke()}
+  else{dot(x,0,1,10,FC[f.k]);x.globalAlpha=.4;dot(x,-4,-3,3,'#fff');x.globalAlpha=1}
+  if(f.k<3){x.strokeStyle='#5a3414';x.lineWidth=2.4;x.lineCap='round';x.beginPath();x.moveTo(0,-7);x.lineTo(1,-12);x.stroke();x.fillStyle='#b6f27c';x.beginPath();x.ellipse(5,-11,5,2.6,-.4,0,7);x.fill()}
+  x.restore();
+}
+G.loop(d=>{acc+=d/sp();mouth-=d;while(acc>=1&&G.running){acc-=1;step()}},t=>{
+  for(let i=0;i<W;i++)for(let j=0;j<H;j++){x.fillStyle=(i+j)%2?'#a5dc6b':'#b3e67a';x.fillRect(i*C,j*C,C,C)}
+  for(const[a,b,k]of[[2,3,'#fff'],[12,2,'#ffd1e6'],[10,15,'#fff'],[3,16,'#ffd1e6'],[7,7,'#fff'],[13,10,'#ffd1e6']]){for(let i=0;i<5;i++)dot(x,a*C+12+Math.cos(i*1.257)*3.4,b*C+12+Math.sin(i*1.257)*3.4,2.4,k);dot(x,a*C+12,b*C+12,2,'#ffc93c')}
+  fruit(s.f,t);
+  const m=p=>[p[0]*C+12,p[1]*C+12],l=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],k=Math.min(1,acc),n=s.sn;
+  // Buka lipatan di tepi supaya badan bersambung, kemudian lukis salinan untuk setiap sisi yang ditembus
+  const near=(a,b,z)=>a+((b-a)%z+z*1.5)%z-z/2,u=[n[0]];for(const p of[...n.slice(1),s.pt]){const q=u.at(-1);u.push([near(q[0],p[0],W),near(q[1],p[1],H)])}
+  const e=u.pop(),h=l(m(u[1]),m(u[0]),k),pts=[h,...u.slice(1).map(m),l(m(e),m(u.at(-1)),k)];
+  const span=(i,z)=>{const v=pts.map(p=>p[i]),r=[];for(let o=-Math.floor((Math.max(...v)+26)/z);o<=Math.floor((z+26-Math.min(...v))/z);o++)r.push(o*z);return r};
+  for(const oy of span(1,H*C))for(const ox of span(0,W*C)){x.save();x.translate(ox,oy);
+  const line=(w,c,o=0)=>{x.lineWidth=w;x.strokeStyle=c;x.lineCap=x.lineJoin='round';x.beginPath();pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0],p[1]+o));x.stroke()};
+  line(19,'#3a7a2a40',5);line(20,'#b32b52');line(16,'#ff5d83');x.setLineDash([1,15]);line(9,'#ffc2d1');x.setLineDash([]);
+  const D=s.d,q=[-D[1],D[0]],at=(f,o)=>[h[0]+D[0]*f+q[0]*o,h[1]+D[1]*f+q[1]*o];
+  if(t%2.2<.35){x.strokeStyle='#c4161c';x.lineWidth=2.6;x.beginPath();x.moveTo(...at(10,0));x.lineTo(...at(18,0));x.lineTo(...at(21,3));x.moveTo(...at(18,0));x.lineTo(...at(21,-3));x.stroke()}
+  dot(x,h[0],h[1],13+(mouth>0?2.5:0),'#b32b52');dot(x,h[0],h[1],11+(mouth>0?2.5:0),'#ff5d83');
+  for(const o of[-6,6]){dot(x,...at(4,o),5,'#fff');dot(x,...at(5.5,o),2.7,'#1d1a33')}
+  x.restore()}
+  fx.draw(x);
+});
+document.querySelectorAll('[data-d]').forEach(b=>{b.innerHTML=icon(b.dataset.d);b.onpointerdown=()=>turn(b.dataset.d)});
+addEventListener('keydown',e=>{const d=DIR[e.key]||DIR[e.key.toLowerCase()];if(d)turn(d)});swipe($('cv'),turn);G.boot();
+}
+</script></body></html>

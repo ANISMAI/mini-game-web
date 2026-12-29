@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Susun Blok</title>
+<style>:root{--bg:#2b3fb8;--ink:#fff;--panel:#1c2c8c;--acc:#ffcf33;--accink:#1c2c8c}.pad{width:100%;gap:7px}.pad .key{flex:1}.pad .key.hot{background:var(--acc);color:var(--accink)}</style>
+</head><body><main><div class="cv" id="cv"></div><div class="pad"><button class="key" data-k="left" aria-label="Kiri"></button><button class="key" data-k="right" aria-label="Kanan"></button><button class="key hot" data-k="turn" aria-label="Pusing"></button><button class="key" data-k="down" aria-label="Turun"></button><button class="key" data-k="drop" aria-label="Jatuhkan terus"></button></div></main>
+<script src="base.js?v=28"></script>
+<script>
+{
+const C=28,W=10,H=20,CW=372,CH=572,BX=3,BY=6;
+const P=[[[1,1,1,1]],[[1,1],[1,1]],[[0,1,0],[1,1,1]],[[0,1,1],[1,1,0]],[[1,1,0],[0,1,1]],[[1,0,0],[1,1,1]],[[0,0,1],[1,1,1]]];
+const COL=['#38d6f0','#ffd23c','#c77dff','#52d67a','#ff5a6e','#4f8cff','#ff9640'];
+let s,acc=0,lock=0,clr=null;
+const G=shell({id:'susun',title:'Susun Blok',rt:true,how:'Penuhkan satu baris untuk hapuskan dia. Anak panah: gerak dan pusing. Space: jatuhkan. C: simpan blok.',
+ start(){s={g:Array.from({length:H},()=>Array(W).fill(0)),bag:[],nx:[],ho:null,used:false,ln:0,sc:0};clr=null;spawn()},save:()=>s,load(v){s=v;clr=null;G.score(s.sc)}});
+const {c,x}=G.canvas(CW,CH);
+const deal=()=>{if(!s.bag.length)s.bag=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);return s.bag.pop()},lv=()=>1+Math.floor(s.ln/8);
+const bad=(m,a,b)=>m.some((r,j)=>r.some((v,i)=>v&&(a+i<0||a+i>=W||b+j>=H||b+j>=0&&s.g[b+j][a+i])));
+function spawn(k){while(s.nx.length<4)s.nx.push(deal());k??=s.nx.shift();while(s.nx.length<4)s.nx.push(deal());const m=P[k];s.p={k,m,x:Math.floor((W-m[0].length)/2),y:0};acc=lock=0;if(bad(m,s.p.x,0)){G.beep(130,.4,'sawtooth');G.over('Dah penuh!',{text:`Hapus ${s.ln} baris, sampai tahap ${lv()}.`})}}
+function mv(a,b){if(bad(s.p.m,s.p.x+a,s.p.y+b))return false;s.p.x+=a;s.p.y+=b;if(a)lock=0;return true}
+function turn(){const m=s.p.m[0].map((_,i)=>s.p.m.map(r=>r[i]).reverse());for(const[a,b]of[[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]])if(!bad(m,s.p.x+a,s.p.y+b)){s.p.m=m;s.p.x+=a;s.p.y+=b;lock=0;G.beep(420,.04);return}}
+function land(){
+  s.p.m.forEach((r,j)=>r.forEach((v,i)=>{if(v)s.g[s.p.y+j][s.p.x+i]=s.p.k+1}));s.used=false;G.beep(180,.06);
+  const f=s.g.map((r,j)=>r.every(Boolean)?j:-1).filter(j=>j>=0);
+  if(!f.length){spawn();return}
+  const g=[0,100,300,500,800][f.length]*lv();s.sc+=g;s.ln+=f.length;G.score(s.sc);
+  f.forEach(j=>{for(let i=0;i<W;i++)fx.burst(BX+i*C+14,BY+j*C+14,COL[s.g[j][i]-1],4)});fx.text(BX+140,BY+f[0]*C,f.length===4?'HEBAT! +'+g:'+'+g,'#ffe680');[523,659,784,1046].slice(0,f.length).forEach((q,i)=>setTimeout(G.beep,i*70,q,.12));
+  s.g=s.g.filter((_,j)=>!f.includes(j));while(s.g.length<H)s.g.unshift(Array(W).fill(0));clr=.16;spawn();
+}
+function hold(){if(s.used)return;const k=s.p.k,h=s.ho;s.ho=k;spawn(h??undefined);s.used=true;G.beep(330)}
+const ACT={left:()=>mv(-1,0),right:()=>mv(1,0),down(){if(mv(0,1)){s.sc++;G.score(s.sc);acc=0}},turn,drop(){let n=0;while(mv(0,1))n++;s.sc+=n*2;G.score(s.sc);land()},hold};
+const act=k=>{if(G.running)ACT[k]()};
+function up(d){if(clr>0){clr-=d;return}acc+=d/Math.max(.07,.8*.84**(lv()-1));while(acc>=1){acc-=1;mv(0,1)}if(bad(s.p.m,s.p.x,s.p.y+1)){lock+=d;if(lock>.45)land()}else lock=0}
+function cell(a,b,k,z=C){const c=COL[k];rr(x,a+1,b+1,z-2,z-2,z*.24,c);rr(x,a+1,b+z*.62,z-2,z*.38-1,[0,0,z*.24,z*.24],'#0000001f');rr(x,a+z*.17,b+z*.14,z*.66,z*.17,z*.09,'#ffffff85')}
+function small(k,cx,cy,z){const m=P[k];m.forEach((r,j)=>r.forEach((v,i)=>v&&cell(cx+(i-m[0].length/2)*z,cy+(j-m.length/2)*z,k,z)))}
+G.loop(up,()=>{
+  x.clearRect(0,0,CW,CH);rr(x,0,0,286,CH,18,'#16226f');
+  for(let i=0;i<W;i++)for(let j=0;j<H;j++)rr(x,BX+i*C+1.5,BY+j*C+1.5,C-3,C-3,6,'#1e2d86');
+  s.g.forEach((r,j)=>r.forEach((v,i)=>v&&cell(BX+i*C,BY+j*C,v-1)));
+  if(s.p&&(G.live||!s.g[0].some(Boolean))){let g=s.p.y;while(!bad(s.p.m,s.p.x,g+1))g++;
+    s.p.m.forEach((r,j)=>r.forEach((v,i)=>{if(!v)return;const a=BX+(s.p.x+i)*C;x.strokeStyle=COL[s.p.k];x.globalAlpha=.6;x.lineWidth=2;x.beginPath();x.roundRect(a+3,BY+(g+j)*C+3,C-6,C-6,6);x.stroke();x.globalAlpha=1;cell(a,BY+(s.p.y+j)*C,s.p.k)}))}
+  const lab=(t,y,h)=>{rr(x,294,y,78,h,16,'#1c2c8c');x.fillStyle='#c6d0ff';x.font='800 13px Nunito,sans-serif';x.textAlign='center';x.fillText(t,333,y+20)};
+  lab('Lepas ni',0,206);s.nx.slice(0,3).forEach((k,i)=>small(k,333,58+i*56,i?14:17));
+  lab('Simpan (C)',216,96);if(s.ho!=null)small(s.ho,333,275,16);
+  for(const[t,y,v]of[['Tahap',322,lv()],['Baris',398,s.ln]]){lab(t,y,66);x.fillStyle='#fff';x.font='400 27px "Lilita One",sans-serif';x.fillText(v,333,y+51)}
+  fx.draw(x);
+});
+document.querySelectorAll('[data-k]').forEach(b=>{b.innerHTML=icon(b.dataset.k);let t;const st=()=>{clearInterval(t);clearTimeout(t)};b.onpointerdown=()=>{act(b.dataset.k);if(/left|right|down/.test(b.dataset.k)){st();t=setTimeout(()=>t=setInterval(()=>act(b.dataset.k),65),220)}};b.onpointerup=b.onpointerleave=st});
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),a=(e.clientX-r.left)*CW/r.width,b=(e.clientY-r.top)*CH/r.height;if(a>290&&b>214&&b<314)act('hold')});
+addEventListener('keydown',e=>{const k={ArrowLeft:'left',ArrowRight:'right',ArrowDown:'down',ArrowUp:'turn',' ':'drop',c:'hold',C:'hold'}[e.key];if(k&&!(e.repeat&&/turn|drop|hold/.test(k)))act(k)});G.boot();
+}
+</script></body></html>

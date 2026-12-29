@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>2048</title>
+<style>
+:root{--bg:#c22758;--ink:#fff;--panel:#961a42;--acc:#ffcf4a;--accink:#5b1029}
+#goal{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;width:100%}
+#goal span{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font:800 11px Nunito,sans-serif;background:#a81f4b;color:#ffffff8c}
+#bd{position:relative;width:100%;aspect-ratio:1;border-radius:26px;background:#7d1537;padding:7px;box-shadow:0 8px 0 #7d153780}
+#in{position:relative;width:100%;height:100%}
+#in i,.t{position:absolute;width:25%;height:25%;padding:5px}
+#in i::before{content:"";display:block;height:100%;border-radius:17px;background:#941d46}
+.t{left:0;top:0;transition:transform .12s ease-out}
+.t b{display:grid;place-items:center;height:100%;border-radius:17px;font:400 38px "Lilita One",Nunito,sans-serif;box-shadow:inset 0 -6px 0 #0002,inset 0 3px 0 #fff6}
+.t.l3 b{font-size:32px}.t.l4 b{font-size:26px}.t.l5 b{font-size:21px}
+.new b{animation:nw .2s .08s both}.pop b{animation:pp .22s}
+@keyframes nw{from{transform:scale(0)}}@keyframes pp{50%{transform:scale(1.17)}}
+@media(max-height:560px){.hint{display:none}#bd{max-width:calc(100vh - 185px)}}
+</style></head><body>
+<main><div id="goal" aria-hidden="true"></div><div id="bd"><div id="in"></div></div><p class="hint">Tolak dengan anak panah atau tarik dengan mouse. Dua nombor sama akan bergabung.</p><div class="pad"><button class="btn" id="un">Undur</button></div></main>
+<script src="base.js?v=28"></script>
+<script>
+{
+const COL={2:['#fff3df','#7d1537'],4:['#ffe0b0','#7d1537'],8:['#ffbe5c','#5b1029'],16:['#ff9a3c','#5b1029'],32:['#ff7043','#fff'],64:['#f4412e','#fff'],128:['#38c7b4','#063f39'],256:['#1c9fd8','#fff'],512:['#3b5bdb','#fff'],1024:['#6b3fc9','#fff'],2048:['#ffdd33','#5b1029']};
+const col=v=>COL[v]||['#1d1a33','#ffdd33'];
+let s,h=[],id=0,els=new Map(),lock=false;
+$('in').innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${i%4*25}%;top:${(i>>2)*25}%"></i>`).join('');
+const G=shell({id:'2048',title:'2048',how:'Gabungkan dua nombor yang sama sampai dapat 2048.',
+ start(){s={t:[],sc:0,won:false};h=[];wipe();add();add();draw()},save:()=>({s,h}),load(v){s=v.s;h=v.h;wipe();s.t.forEach(t=>t.id=++id);G.score(s.sc);draw()}});
+function wipe(){els.forEach(e=>e.remove());els.clear()}
+function add(){const f=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(!s.t.some(t=>t.r===r&&t.c===c))f.push([r,c]);const[r,c]=pick(f);s.t.push({id:++id,r,c,v:Math.random()<.9?2:4,n:1})}
+function put(t){
+  let e=els.get(t.id);if(!e){e=document.createElement('div');e.innerHTML='<b></b>';$('in').append(e);els.set(t.id,e)}
+  e.style.transform=`translate(${t.c*100}%,${t.r*100}%)`;e.className=`t l${String(t.v).length} ${t.n?'new':''} ${t.m?'pop':''}`;e.style.zIndex=t.m?2:1;
+  const b=e.firstChild;b.textContent=t.v;[b.style.background,b.style.color]=col(t.v);t.n=t.m=0;
+}
+function draw(){
+  s.t.forEach(put);$('un').disabled=!h.length;const mx=Math.max(...s.t.map(t=>t.v));
+  $('goal').innerHTML=Object.keys(COL).map(v=>`<span style="${v<=mx?`background:${COL[v][0]};color:${COL[v][1]}`:''}">${v}</span>`).join('');
+}
+function move(d){
+  if(!G.running||lock)return;
+  const vert=d==='up'||d==='down',back=d==='down'||d==='right',before=JSON.stringify({t:s.t,sc:s.sc,won:s.won});let moved=false,gain=0;const dead=[];
+  for(let i=0;i<4;i++){
+    const ln=s.t.filter(t=>(vert?t.c:t.r)===i).sort((a,b)=>(vert?a.r-b.r:a.c-b.c)*(back?-1:1));let p=0,last=null;
+    for(const t of ln){
+      if(last&&last.v===t.v&&!last.m){const q=vert?'r':'c';t[q]=last[q];dead.push(last);t.v*=2;t.m=1;gain+=t.v;last=t;moved=true;continue}
+      const to=back?3-p:p,q=vert?'r':'c';if(t[q]!==to){t[q]=to;moved=true}p++;last=t;
+    }
+  }
+  if(!moved)return;
+  h.push(before);if(h.length>5)h.shift();
+  dead.forEach(t=>{const e=els.get(t.id);els.delete(t.id);setTimeout(()=>e.remove(),110)});
+  s.t=s.t.filter(t=>!dead.includes(t));s.sc+=gain;G.score(s.sc);G.beep(gain?300+Math.log2(gain)*50:220,.07);add();draw();G.keep();
+  if(!s.won&&s.t.some(t=>t.v>=2048)){s.won=true;G.party()}
+  const g=(r,c)=>s.t.find(t=>t.r===r&&t.c===c)?.v;
+  if(s.t.length===16&&!s.t.some(t=>g(t.r+1,t.c)===t.v||g(t.r,t.c+1)===t.v))G.over('Dah penuh!',{text:'Tak ada nombor yang boleh bergabung lagi.'});
+}
+$('un').onclick=()=>{if(!h.length||!G.running)return;Object.assign(s,JSON.parse(h.pop()));wipe();G.score(s.sc);draw();G.keep()};
+addEventListener('keydown',e=>{const d=DIR[e.key]||DIR[e.key.toLowerCase()];if(d)move(d)});swipe($('bd'),move);G.boot();
+}
+</script></body></html>

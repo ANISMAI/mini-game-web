@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Takluk Pulau</title>
+<style>
+:root{--bg:#1f93ad;--ink:#0d2b3a;--panel:#c9f0f5;--acc:#ff6a55;--accink:#2f1020}
+header h1{font-size:22px;white-space:nowrap;color:#fff}
+main{gap:9px;padding-bottom:9px}
+#lv .btn{min-height:40px}
+#bx{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+#sv{display:block;width:100%;height:100%;border-radius:26px;background:#43bccf;touch-action:none}
+#say{margin:0;font-size:16.5px;line-height:21px;min-height:42px;display:grid;place-items:center;text-align:center;color:#fff}
+.il{cursor:pointer}.il .bd{transition:transform .15s}.il:hover .bd{transform:scale(1.05)}
+.rg{animation:rg 1.1s infinite;transform-box:fill-box;transform-origin:center}@keyframes rg{50%{transform:scale(1.08)}}
+.wv{animation:wv 4s infinite ease-in-out}@keyframes wv{50%{transform:translateX(9px)}}
+.hit{animation:ht .4s}@keyframes ht{25%{transform:translate(-5px,2px)}60%{transform:translate(5px,-2px)}}
+.puff{animation:pf .5s forwards;transform-box:fill-box;transform-origin:center}@keyframes pf{from{transform:scale(.3)}to{transform:scale(1.5);opacity:0}}
+.ptr{pointer-events:none}
+#ft{width:100%}#ft .big{flex:1;background:var(--acc);font-size:17px}#ft .big:disabled{opacity:1;background:#167088;color:#fff}#ft .btn{white-space:nowrap;padding:0 14px;min-height:48px}
+@media(max-width:375px){#ft{gap:6px}#ft .btn{padding:0 9px;font-size:14px}#ft .big{font-size:15px}}
+</style></head><body>
+<main><div class="pad" id="lv"></div><div id="bx"><svg id="sv" viewBox="0 0 360 520"></svg></div><p id="say" role="status"></p><div class="pad" id="ft"><button class="btn" id="hf"></button><button class="btn" id="un">Undur</button><button class="btn big" id="en">Tamat giliran</button></div></main>
+<script src="base.js?v=28"></script><script src="pulau-otak.js?v=25"></script>
+<script>
+{
+const LV=['Senang','Biasa','Susah'],CO=['#f1ead6','#ff6a55','#7a55d9'],DK=['#8a7f66','#b83a2a','#4a2f9a'],NM=['kosong','kau','lanun'],sv=$('sv'),INK='#0d2b3a';
+let p=mem.get('pulau')||{lv:0},s=null,sel=null,half=false,busy=false,tk=0;
+const G=shell({id:'pulau',title:'Takluk Pulau',scoreName:'Pulau',bestName:'Menang',manualBest:true,how:'Pulau merah kau punya. Hantar askar ke pulau sebelah. Kalau askar kau lebih banyak, pulau tu jadi milik kau. Rebut semua pulau ungu untuk menang.',
+ start(){tk++;s={...pulauMap(p.lv),u:[],t:1};sel=null;half=false;busy=false;draw();guide()},save(){return s&&!busy?{n:s.n,e:s.e,u:s.u.slice(-12),t:s.t}:keep},load(v){s=v;keep=v;draw();guide()}});
+let keep=null;
+const q=a=>sv.querySelector(a),say=t=>$('say').textContent=t,amt=i=>half?Math.ceil(free(s.n[i])/2):free(s.n[i]);
+const guide=()=>{const can=s.n.some(v=>v.o===1&&free(v)>0);say(s.t===1&&!s.u.length?'Klik pulau merah kau, kemudian klik pulau sebelah.':can?'Giliran kau. Pulau yang berkelip boleh hantar askar.':'Semua askar dah jalan. Tekan Tamat giliran.')};
+const blob=(i,r)=>{const n=9;const P=Array.from({length:n},(_,k)=>{const a=k/n*Math.PI*2,q=r*(1+.09*Math.sin(k*2.3+i*1.7));return[Math.cos(a)*q,Math.sin(a)*q*.86]}),M=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],f=v=>v.map(x=>x.toFixed(1)).join(' ');let d='M'+f(M(P[n-1],P[0]));P.forEach((v,k)=>d+=`Q${f(v)} ${f(M(v,P[(k+1)%n]))}`);return d+'z'};
+const S=`stroke="${INK}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"`;
+const palm=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})" ${S}><path d="M-2 0Q2-12-1-23L4-24Q8-11 4 0z" fill="#a8683a"/><path d="M1-24Q-14-34-19-20-9-24 1-24-6-40-15-37-3-36 1-24 4-42 14-40 4-32 1-24 18-36 21-21 11-25 1-24z" fill="#3f9e55"/></g>`;
+const hut=(x,y,c)=>`<g transform="translate(${x} ${y})" ${S}><path d="M-8 0V-10H8V0z" fill="#fff3d6"/><path d="M-12-9L0-20 12-9z" fill="${c}"/><path d="M-2.500 0V-6H2.500V0" fill="#7a4a30"/></g>`;
+const fort=(x,y,c)=>`<g transform="translate(${x} ${y})" ${S}><path d="M-19 0V-19H-14V-15H-9V-19H-4V-15H4V-19H9V-15H14V-19H19V0z" fill="#dfe4ee"/><path d="M-4 0V-6Q0-11 4-6V0z" fill="#58607e"/><path d="M-13-8V-11M13-8V-11"/></g>`;
+const flag=(x,y,c)=>`<g transform="translate(${x} ${y})" ${S}><path d="M0 0V-31" fill="none" stroke-width="3"/><path d="M0-31Q9-36 19-30V-17Q9-22 0-17z" fill="${c}"/></g>`;
+function isle(v,i){
+  const r=v.g===3?41:v.g===2?38:33,c=CO[v.o],can=v.o===1&&free(v)>0&&!busy,tg=sel!==null&&nbr(s,sel).includes(i);
+  return`<g class="il" data-i="${i}" transform="translate(${v.x} ${v.y})">${sel===i?`<path d="${blob(i,r+13)}" fill="#ffe14d"/>`:tg?`<path class="rg" d="${blob(i,r+12)}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>`:can&&sel===null?`<path class="rg" d="${blob(i,r+10)}" fill="#ffe14d88"/>`:''}
+  <path d="${blob(i,r+7)}" fill="#8fe3ea" opacity=".85" transform="translate(0 5)"/><g class="bd"><path d="${blob(i,r)}" fill="${DK[v.o]}" transform="translate(0 5)" stroke="${INK}" stroke-width="2.400"/><path d="${blob(i,r)}" fill="${c}" stroke="${INK}" stroke-width="2.400"/><path d="${blob(i,r-6)}" fill="#ffe3a0"/><path d="${blob(i+3,r-11)}" fill="${v.o?'#8fd477':'#b9cf8e'}"/>
+  ${v.f?fort(0,-1,c):v.g===3?hut(-15,-4,c)+hut(3,-11,c)+hut(18,-2,c):v.g===2?hut(-10,-4,c)+hut(9,-8,c):palm(-9,-1,.86)}${v.o?flag(v.f?20:v.g>1?-26:10,v.f?-8:-6,c):''}</g>
+  <g transform="translate(0 ${r-15})"><rect x="${v.a>9?-18:-15}" y="-13" width="${v.a>9?36:30}" height="27" rx="13" fill="${v.o?DK[v.o]:'#6b6350'}" stroke="#fff" stroke-width="2.500"/><text y="1" text-anchor="middle" dominant-baseline="central" font-family="Lilita One,Nunito,sans-serif" font-size="18" fill="#fff">${v.a}</text></g></g>`;
+}
+function tips(){
+  if(sel===null)return'';const k=amt(sel);return nbr(s,sel).map(j=>{const t=s.n[j];let x,c;if(t.o===1){x='+'+k;c='#2f7ad0'}else{const r=clash(t,k);x=r.win?'Menang':'Kurang '+(t.a+(t.f?KUBU:0)-k+1);c=r.win?'#2f8a4a':'#b83a2a'}const w=x.length*7.300+18,X=Math.max(w/2+4,Math.min(356-w/2,t.x)),up=t.y<70;return`<g class="ptr" transform="translate(${X} ${up?t.y+52:t.y-43})"><rect x="${-w/2}" y="-12" width="${w}" height="25" rx="12.500" fill="#fff" stroke="${c}" stroke-width="2.500"/><text y="1" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-weight="900" font-size="13.500" fill="${c}">${x}</text></g>`}).join('');
+}
+function draw(){
+  sv.innerHTML=`<rect x="-300" y="-300" width="960" height="1200" fill="#43bccf"/><g fill="none" stroke="#7fdbe6" stroke-width="4" stroke-linecap="round">${Array.from({length:26},(_,i)=>`<path class="wv" style="animation-delay:${-(i*.37)}s" d="M${(i*97)%380-16} ${(i*61)%530}q8-7 16 0t16 0"/>`).join('')}</g>
+  <g fill="none" stroke-linecap="round">${s.e.map(([a,b])=>{const A=s.n[a],B=s.n[b],on=sel!==null&&(a===sel||b===sel);return`<path d="M${A.x} ${A.y}L${B.x} ${B.y}" stroke="${on?'#fff':'#d8f6f8'}" stroke-width="${on?6:4}" stroke-dasharray="1 12" opacity="${on?1:.85}"/>`}).join('')}</g><g id="is">${s.n.map((v,i)=>[v.y,isle(v,i)]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join("")}</g><g id="tp">${tips()}</g><g id="fx" class="ptr"></g>`;
+  $('lv').innerHTML=LV.map((n,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===p.lv}">${n}</button>`).join('');$('sc').textContent=owns(s,1)+'/'+s.n.length;$('hf').textContent='Hantar: '+(half?'separuh':'semua');$('un').disabled=busy||!s.u.length;$('en').disabled=busy;$('en').textContent=busy?'Tunggu...':'Tamat giliran';mem.set('pulau',p);
+}
+const boat=c=>`<g ${S}><path d="M-19 4H19L12 14H-12z" fill="#a8683a"/><path d="M0 3V-23" fill="none"/><path d="M3-22Q20-12 16 0H3z" fill="${c}"/><path d="M-3-17Q-15-8-13 0H-3z" fill="#fff"/></g>`;
+// Belayar, kemudian selesaikan pertempuran
+function sail(i,j,k,then){
+  const A=s.n[i],B=s.n[j],o=A.o,b0=B.o,me=tk,t0=performance.now(),D=560;G.beep(o===1?440:300,.06);A.a-=k;draw();
+  const f=t=>{if(me!==tk)return;const v=Math.min(1,(t-t0)/D),u=v*v*(3-2*v),x=A.x+(B.x-A.x)*u,y=A.y+(B.y-A.y)*u;$('fx').innerHTML=`<g transform="translate(${x} ${y+Math.sin(v*14)*2}) scale(${B.x<A.x?-1:1} 1)">${boat(CO[o])}</g><g transform="translate(${x} ${y-33})"><circle r="13" fill="${DK[o]}" stroke="#fff" stroke-width="2.500"/><text y="1" text-anchor="middle" dominant-baseline="central" font-family="Lilita One,sans-serif" font-size="15" fill="#fff">${k}</text></g>`;
+    if(v<1)return requestAnimationFrame(f);A.a+=k;const w=send(s,i,j,k);draw();if(b0!==o){$('fx').innerHTML=[[-16,-8],[14,-14],[2,8],[-6,-22],[18,6]].map(([a,b],n)=>`<circle class="puff" style="animation-delay:${n*.04}s" cx="${B.x+a}" cy="${B.y+b}" r="15" fill="${n%2?'#fff':'#ffe14d'}"/>`).join('');q(`[data-i="${j}"] .bd`)?.classList.add('hit');G.beep(w?(o===1?700:220):160,.16,w?'triangle':'square')}
+    setTimeout(()=>{if(me===tk)then(w,b0)},b0!==o?330:120)};requestAnimationFrame(f);
+}
+const win=()=>{busy=true;draw();G.best(G.best()+1);G.party();G.over('Semua pulau lanun jatuh!',{score:false,text:`Kau menang dalam ${s.t} giliran.`,next:'Peta baru'})};
+function attack(i,j){
+  const k=amt(i);if(k<1)return;s.u.push(JSON.stringify(s.n));keep={n:JSON.parse(s.u.at(-1)),e:s.e,u:s.u.slice(-12,-1),t:s.t};const t=s.n[j],mine=t.o===1,need=t.a+(t.f?KUBU:0);sel=null;busy=true;
+  sail(i,j,k,w=>{busy=false;if(!owns(s,2))return win();draw();if(mine)say('Askar dah sampai. Diorang boleh jalan giliran depan.');else if(w)say(t.o===1&&t.g>1?'Dapat pulau kampung! Askar dia tumbuh lagi cepat.':'Pulau tu dah jadi milik kau!');else say(`Tak cukup. Pulau tu perlukan lebih daripada ${need} askar.`);if(!s.n.some(v=>v.o===1&&free(v)>0))setTimeout(()=>{if(!busy)guide()},1300)});
+}
+function finish(){
+  if(busy)return;keep={n:JSON.parse(JSON.stringify(s.n)),e:s.e,u:[],t:s.t};sel=null;busy=true;s.u=[];grow(s,1);draw();say('Lanun tengah bergerak...');const me=tk,sim=copy(s),ms=aiTurn(sim,2,p.lv);let k=0;
+  const nx=()=>{if(me!==tk)return;if(!owns(s,1)){G.over('Lanun menang!',{score:false,text:'Semua pulau kau dah jatuh. Cuba peta lain.',next:'Peta baru'});return}
+    if(k<ms.length){const m=ms[k++];return sail(m[0],m[1],m[2],nx)}
+    const lost=keep.n.filter((v,i)=>v.o===1&&s.n[i].o===2).length;grow(s,2);s.t++;busy=false;draw();if(!s.n.some(v=>v.o===1&&free(v)>0))say('Askar kau tak cukup. Tamat giliran dulu, askar akan bertambah.');else say(lost?`Lanun rampas ${lost} pulau kau! Balas balik.`:'Askar dah bertambah. Giliran kau.')};
+  setTimeout(nx,350);
+}
+sv.addEventListener('pointerdown',e=>{
+  if(!s||busy||!G.running)return;const g=e.target.closest('.il');if(!g){sel=null;draw();return}const i=+g.dataset.i,v=s.n[i];
+  if(sel!==null&&i!==sel&&nbr(s,sel).includes(i))return attack(sel,i);
+  if(v.o===1&&i!==sel){if(free(v)>0){sel=i;G.beep(520,.04);say(`${amt(i)} askar sedia. Pilih pulau sebelah.`)}else{sel=null;say(v.m?'Pulau ni dah hantar askar giliran ni.':v.a<2?'Seorang askar mesti tinggal jaga pulau.':'Askar ni baru sampai, rehat dulu.')}draw();return}
+  sel=null;draw();if(v.o!==1)say(`Pulau ${v.o===2?'lanun':'kosong'}: ${v.a} askar${v.f?', ada kubu (tambah 2 pertahanan)':''}. Bertambah ${v.o?v.g:0} setiap giliran.`);
+});
+$('lv').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l==null||+l===p.lv)return;p.lv=+l;mem.set('pulau',p);G.fresh()};
+$('hf').onclick=()=>{if(busy)return;half=!half;draw();if(sel!==null)say(`${amt(sel)} askar sedia. Pilih pulau sebelah.`)};
+$('un').onclick=()=>{if(busy||!s.u.length)return;s.n=JSON.parse(s.u.pop());sel=null;draw();say('Dah undur satu langkah.')};
+$('en').onclick=finish;
+G.boot();
+}
+</script></body></html>

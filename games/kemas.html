@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Kemas Bilik</title>
+<style>
+:root{--bg:#8fa2f2;--ink:#2f2748;--panel:#dfe5ff;--acc:#ff6a55;--accink:#2f1020}
+header h1{font-size:23px;white-space:nowrap}
+button:focus-visible{outline-color:#2f2748}
+main{gap:9px;padding-bottom:10px}
+[hidden]{display:none!important}
+#bk{flex:1;min-height:0;width:100%;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:center}
+#bk button{padding:7px 7px 11px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #6378d0;text-align:center;transition:transform .13s}
+#bk,#bk *{touch-action:pan-y}
+#bk button:hover{transform:translateY(-4px)}
+#bk svg{display:block;width:100%;border-radius:18px}
+#bk b{display:block;margin:8px 0 3px;font:400 19px/1.1 "Lilita One",Nunito,sans-serif}
+.sr{display:inline-flex;gap:3px;vertical-align:middle}.sr i{width:20px;height:20px;background:#dcd9ea;clip-path:polygon(50% 2%,63% 36%,99% 38%,71% 60%,81% 96%,50% 76%,19% 96%,29% 60%,1% 38%,37% 36%)}.sr i.on{background:#ffb52e}
+#ck{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:9px}
+#say{margin:0;font-size:17px;line-height:24px;min-height:24px;text-align:center}
+#bx{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+#sv{display:block;width:100%;height:100%;border-radius:26px;touch-action:none;background:#5d6fc9}
+#sv .im{cursor:grab}#sv.hold,#sv.hold .im{cursor:grabbing}
+.im>g{transition:transform .12s}#sv:not(.hold) .im:hover>g{transform:scale(1.08)}
+.ptr{pointer-events:none}
+.up{filter:drop-shadow(0 9px 5px #2f274866)}
+.gulp{animation:gl .3s;transform-box:fill-box;transform-origin:50% 100%}@keyframes gl{40%{transform:scale(1.09,.9)}70%{transform:scale(.96,1.05)}}
+.no{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lid{animation:ld .4s cubic-bezier(.3,1.5,.6,1)}@keyframes ld{from{transform:translateY(-60px);opacity:0}}
+.tw{animation:tw 1.5s infinite;transform-box:fill-box;transform-origin:center}@keyframes tw{50%{transform:scale(.3);opacity:.3}}
+#dn .sr{gap:8px}#dn .sr i{width:44px;height:44px}
+#ft .big{background:var(--acc);color:#fff;font-size:17px;padding:0 26px}
+</style></head><body>
+<main><div id="bk"></div><div id="ck" hidden><p id="say" role="status"></p><div id="bx"><svg id="sv" viewBox="0 0 360 612"></svg></div><div class="pad" id="ft"></div></div></main>
+<script src="base.js?v=28"></script>
+<script src="kemas-art.js?v=24"></script>
+<script>
+{
+const RM=[
+{id:'tidur',n:'Bilik Tidur',c:32,b:[['Baju','#ff8f80',['baju','baju2','seluar','stokin']],['Buku','#6f9cf5',['buku','buku2','komik']],['Mainan','#ffc94a',['teddy','bola','kereta','blok']],['Sampah','#8d95ad',['kertas','tin','pisang']]]},
+{id:'ofis',n:'Meja Ofis',c:34,b:[['Alat tulis','#ffc94a',['pensel','pen','gunting','pembaris']],['Dokumen','#6f9cf5',['fail','sticky','dokumen','surat']],['Gajet','#a98cf0',['tetikus','fon','kabel','kalkulator']],['Sampah','#8d95ad',['kertas','cawan','tin']]]},
+{id:'dapur',n:'Dapur',c:36,b:[['Pinggan','#7cc6ee',['pinggan','mangkuk','mug']],['Buah','#ff8f80',['epal','pisangB','oren','tembikai']],['Sayur','#74cc84',['lobak','brokoli','terung','cili']],['Sudu','#c9b8f5',['sudu','garpu','sudip']]]},
+{id:'mandi',n:'Bilik Mandi',c:36,b:[['Tuala','#ff9cb4',['tuala','tuala2']],['Mandian','#a98cf0',['syampu','sabun','span','itik']],['Gigi','#7cc6ee',['berus','ubatgigi']],['Dobi','#ffc94a',['baju','baju2','seluar','stokin']]]},
+{id:'main',n:'Bilik Mainan',c:40,b:[['Patung','#ff9cb4',['teddy','arnab','itik']],['Kereta','#6f9cf5',['kereta','lori','kapal']],['Blok','#74cc84',['blok','blok2','blok3']],['Bola','#ffc94a',['bola','bolaS','bolaT']],['Lukis','#a98cf0',['krayon','pensel','lukisan']]]},
+{id:'parti',n:'Lepas Parti',c:42,b:[['Hadiah','#ff8fb0',['hadiah','hadiah2']],['Manisan','#ffc94a',['kek','gula','donat']],['Hiasan','#74cc84',['belon','topi','reben']],['Pinggan','#7cc6ee',['pinggan','cawan','garpu']],['Sampah','#8d95ad',['kertas','tin','pisang']]]}
+];
+const BY=496,BH=106;
+let d=mem.get('kemas')||{b:{}},c=null,held=null,P=[0,0],fly=0;
+const G=shell({id:'kemas',title:'Kemas Bilik',scoreName:'Tinggal',bestName:'Siap',manualBest:true,how:'Tarik setiap barang masuk ke kotak dia. Tak perlu cepat, kemas sampai habis.',start(){if(c)begin(c.r);else book()}});
+const sv=$('sv'),q=s=>sv.querySelector(s),tr=(x,y,r=0,s=1)=>`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s.toFixed(3)})`,big=k=>BIG[k]||1;
+const stars=n=>`<span class="sr" role="img" aria-label="${n} bintang">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+const say=t=>$('say').textContent=t,save=()=>{d.c=c&&!c.end?{r:c.r,it:c.it,bx:c.bx,m:c.m}:null;mem.set('kemas',d)};
+const heads=()=>{$('sc').textContent=c?c.it.length+fly:'-';$('bs').textContent=Object.keys(d.b).length+'/'+RM.length};
+const boxOf=(r,k)=>RM[r].b.findIndex(b=>b[2].includes(k));
+// Sepahkan: setiap jenis berulang, tempat rawak tapi tak bertindih sangat
+function mess(r,n){
+  const R=RM[r],ks=[];while(ks.length<n)R.b.forEach(b=>ks.length<n&&ks.push(b[2][Math.floor(ks.length/R.b.length)%b[2].length]));
+  const at=[];return ks.sort(()=>Math.random()-.5).sort((a,b)=>big(b)-big(a)).map(k=>{let best,bd=-1;for(let i=0;i<14;i++){const p=[34+Math.random()*292,178+Math.random()*284],m=Math.min(...at.map(a=>Math.hypot(a[0]-p[0],a[1]-p[1])),99);if(m>bd){bd=m;best=p}}at.push(best);return{k,x:Math.round(best[0]),y:Math.round(best[1]),r:rnd(130)-65}});
+}
+const item=(o,i)=>`<g class="im" data-i="${i}" transform="${tr(o.x,o.y,o.r,big(o.k))}"><g><circle r="17" fill="transparent" stroke="none"/>${ART[o.k]}</g></g>`;
+function book(){
+  c=null;held=null;fly=0;save();heads();$('ck').hidden=true;$('bk').hidden=false;
+  $('bk').innerHTML=RM.map((R,i)=>{let s=0;const dn=d.b[R.id],ks=R.b.flatMap(b=>b[2]);return `<button data-r="${i}"><svg viewBox="0 96 360 300" aria-hidden="true"><g ${INK}>${ROOMS[R.id]}${dn?'':Array.from({length:20},(_,j)=>`<g transform="${tr(30+(j*131)%304,196+(j*83)%180,(j*77)%120-60,big(ks[j%ks.length]))}">${ART[ks[j%ks.length]]}</g>`).join('')}</g></svg><b>${R.n}</b>${stars(dn||0)}</button>`}).join('');
+}
+function begin(r){c={r,it:mess(r,RM[r].c),bx:RM[r].b.map(()=>[]),m:0};c.tot=c.it.length;open_()}
+function open_(){
+  $('bk').hidden=true;$('ck').hidden=false;held=null;fly=0;sv.classList.remove('hold');const R=RM[c.r];
+  c.need=R.b.map((b,i)=>c.bx[i].length+c.it.filter(o=>boxOf(c.r,o.k)===i).length);
+  sv.innerHTML=`<g ${INK}>${ROOMS[R.id]}<path d="M-200 ${BY-14}H560V760H-200z" fill="#5d6fc9"/><path d="M-200 ${BY-14}H560V${BY-4}H-200z" fill="#7c8de0" stroke="none"/><g id="bxs">${R.b.map((_,i)=>`<g id="b${i}"></g>`).join('')}</g><g id="its">${c.it.map(item).join('')}</g><g id="top" class="ptr"></g></g>`;
+  sv.querySelectorAll('.im').forEach((e,i)=>e.o=c.it[i]);R.b.forEach((_,i)=>box(i));say('Tarik barang masuk ke kotak dia.');$('ft').innerHTML='<button class="btn" id="hp">Petunjuk</button><button class="btn" id="bb">Pilih bilik</button>';heads();save();
+}
+const geo=i=>{const n=RM[c.r].b.length,w=348/n;return{x:6+w*(i+.5),w:w-7}};
+// Barang dalam kotak: bertimbun dan nampak dari atas
+const seat=(i,j)=>{const{x,w}=geo(i),n=c.need[i],row=Math.floor(j/3),R=Math.max(1,Math.ceil(n/3)-1);return[x+((j%3)-1)*(w*.25)+(row%2?w*.07:-w*.05),BY+36-row*26/R,((j*67)%80)-40,w<66?.5:.58]};
+function box(i){
+  const[nm,cl,ks]=RM[c.r].b[i],{x,w}=geo(i),a=x-w/2,full=c.bx[i].length>=c.need[i],T=BY+34,B=BY+BH;
+  q('#b'+i).innerHTML=`<path d="M${a+5} ${T}L${a+11} ${T-15}H${a+w-11}L${a+w-5} ${T}z" fill="#3b3560"/><clipPath id="cb${i}"><rect x="${a+5}" y="${BY-40}" width="${w-10}" height="${T-BY+50}"/></clipPath><g clip-path="url(#cb${i})">${full?'':c.bx[i].map((k,j)=>{const s=seat(i,j);return`<g transform="${tr(s[0],s[1],s[2],s[3]*Math.min(1.1,big(k)))}">${ART[k]}</g>`}).join('')}</g><path d="M${a+2} ${T}H${a+w-2}L${a+w-7} ${B-4}Q${a+w-8} ${B} ${a+w-13} ${B}H${a+13}Q${a+8} ${B} ${a+7} ${B-4}z" fill="${cl}"/><rect x="${a-1}" y="${T-4}" width="${w+2}" height="11" rx="5" fill="${cl}"/><path d="M${a+3} ${T+1}H${a+w-3}" stroke="#fff" stroke-width="3" opacity=".55"/><circle cx="${x}" cy="${T+29}" r="18" fill="#fff"/><g transform="${tr(x,T+29,0,.42)}">${ART[ks[0]]}</g><text x="${x}" y="${B-8}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="${w<66?11.5:13}" fill="#2f2748" stroke="none">${nm}</text>${full?`<g class="lid"><rect x="${a-3}" y="${T-19}" width="${w+6}" height="22" rx="7" fill="${cl}"/><path d="M${a+6} ${T-12}H${a+w-6}" stroke="#fff" stroke-width="3" opacity=".6"/><circle cx="${x+w/2-10}" cy="${T-20}" r="12" fill="#2f8a4a"/><path d="M${x+w/2-16} ${T-20}l4 5 8-9" fill="none" stroke="#fff" stroke-width="3.5"/></g>`:''}`;
+}
+const at=e=>{const m=sv.getScreenCTM();P=[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+const carry=()=>held.g.setAttribute('transform',tr(P[0],P[1]-6,held.o.r*.3,big(held.o.k)*1.14));
+const G_=()=>document.createElementNS('http://www.w3.org/2000/svg','g');
+function move(g,a,b,ms,arc,done){const t0=performance.now(),me=c;const f=t=>{if(c!==me)return;const v=Math.min(1,(t-t0)/ms),u=v*v*(3-2*v);g.setAttribute('transform',tr(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-Math.sin(v*Math.PI)*arc,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u));if(v<1)requestAnimationFrame(f);else done()};requestAnimationFrame(f)}
+function letgo(){
+  const h=held,o=h.o,R=RM[c.r];held=null;sv.classList.remove('hold');h.g.setAttribute('class','');const from=[P[0],P[1]-6,o.r*.3,big(o.k)*1.14];
+  if(P[1]>BY-26){
+    const n=R.b.length,i=Math.max(0,Math.min(n-1,Math.floor((P[0]-6)/(348/n)))),w=boxOf(c.r,o.k);
+    if(i===w){
+      const j=c.bx[i].length;c.bx[i].push(o.k);c.it.splice(c.it.indexOf(o),1);h.el.remove();fly++;save();
+      const s=seat(i,j);move(h.g,from,[s[0],s[1],s[2],s[3]*Math.min(1.1,big(o.k))],330,46,()=>{h.g.remove();fly--;box(i);const e=q('#b'+i);e.classList.remove('gulp');void e.getBoundingClientRect();e.classList.add('gulp');G.beep(360+j*24,.08);heads();
+        if(c.bx[i].length>=c.need[i]){say(`Kotak ${R.b[i][0]} dah penuh!`);setTimeout(G.beep,90,784,.14)}else if(!c.it.length||c.it.length%6===0)say(c.it.length?`Bagus! Tinggal ${c.it.length} barang.`:'');
+        if(!c.it.length&&!fly)end()});return}
+    c.m++;say(`Itu bukan untuk kotak ${R.b[i][0]}.`);G.beep(170,.14);const e=q('#b'+i);e.classList.remove('gulp','no');void e.getBoundingClientRect();e.classList.add('no');
+    move(h.g,from,[o.x,o.y,o.r,big(o.k)],300,20,()=>{h.g.remove();h.el.style.opacity=''});save();return}
+  // letak semula di lantai
+  o.x=Math.round(Math.max(20,Math.min(340,P[0])));o.y=Math.round(Math.max(60,Math.min(BY-34,P[1]-6)));h.g.remove();h.el.style.opacity='';h.el.setAttribute('transform',tr(o.x,o.y,o.r,big(o.k)));q('#its').append(h.el);save();
+}
+sv.addEventListener('pointerdown',e=>{
+  if(!c||c.end||!G.running)return;at(e);if(held){letgo();return}const el=e.target.closest('.im');if(!el||el.style.opacity==='0')return;
+  const o=el.o,g=G_();if(!o)return;g.innerHTML=ART[o.k];g.setAttribute('class','up');q('#top').append(g);el.style.opacity='0';held={o,el,g,x:e.clientX,y:e.clientY,m:false};sv.classList.add('hold');carry();G.beep(520,.03);
+});
+addEventListener('pointermove',e=>{if(!held)return;at(e);if(Math.hypot(e.clientX-held.x,e.clientY-held.y)>8)held.m=true;carry()});
+addEventListener('pointerup',e=>{if(!held)return;at(e);if(held.m)letgo();else held.x=1e6});
+function hint(){
+  if(!c||held||!c.it.length)return;const l=[...sv.querySelectorAll('.im')].pop(),o=l.o,i=boxOf(c.r,o.k),s=[o.x,o.y,o.r,big(o.k)],g=G_();g.innerHTML=ART[o.k];g.setAttribute('class','up');g.setAttribute('opacity','.75');q('#top').append(g);const{x}=geo(i);say(`Yang ni masuk kotak ${RM[c.r].b[i][0]}.`);move(g,s,[x,BY+30,0,.6],1000,30,()=>g.remove());
+}
+function end(){
+  const n=c.m<=1?3:c.m<=5?2:1,R=RM[c.r],me=c;c.end=true;d.b[R.id]=Math.max(d.b[R.id]||0,n);save();heads();say(R.n+' dah kemas!');
+  setTimeout(()=>{if(c!==me)return;q('#top').insertAdjacentHTML('beforeend',`<g stroke="none" fill="#fff">${[[60,60],[300,48],[180,250],[70,300],[296,290],[130,140],[240,390],[40,430],[326,440]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path class="tw" style="animation-delay:${i*.17}s" d="M0-17Q2-2 17 0 2 2 0 17-2 2-17 0-2-2 0-17z"/></g>`).join('')}</g><rect x="70" y="322" width="220" height="76" rx="38" fill="#fff"/><foreignObject x="60" y="338" width="240" height="60"><div xmlns="http://www.w3.org/1999/xhtml" id="dn" style="text-align:center">${stars(n)}</div></foreignObject>`);
+    $('ft').innerHTML='<button class="btn" id="ag">Sepahkan lagi</button><button class="btn big" id="nx">Bilik seterusnya</button>';G.party();[523,659,784,1046].forEach((f,j)=>setTimeout(G.beep,j*110,f,.2))},450);
+}
+$('bk').onclick=e=>{const b=e.target.closest('button');if(b){G.beep(500,.05);begin(+b.dataset.r)}};
+$('ft').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='bb')book();else if(b.id==='hp')hint();else if(b.id==='ag')begin(c.r);else if(b.id==='nx'){const o=RM.map((_,i)=>(c.r+1+i)%RM.length);begin(o.find(i=>!d.b[RM[i].id])??o[0])}};
+const old=d.c;G.boot();if(old&&RM[old.r]&&old.it?.length){c={...old};open_()}
+}
+</script></body></html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="base.css?v=34">
+<title>Minesweeper</title>
+<style>
+:root{--bg:#1c8fc7;--ink:#fff;--panel:#12699a;--acc:#ff5a4e;--accink:#fff}
+#wr{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+#bd{display:grid;gap:3px;padding:9px;border-radius:22px;background:#c98f4a;box-shadow:0 7px 0 #0f5c88}
+#bd button{width:var(--z);height:var(--z);padding:0;border-radius:9px;background:#ffd98c;box-shadow:inset 0 -4px 0 #e5b25a,inset 0 2px 0 #fff0c4;display:grid;place-items:center;font:400 calc(var(--z)*.58) "Lilita One",Nunito,sans-serif}
+#bd button:hover:not(.o){background:#ffe6ad}
+#bd .o{background:#b77f3e;box-shadow:none;cursor:default}
+#bd .o:nth-child(odd){background:#b17a3a}
+#bd .x{background:#e8372c}
+#bd svg{width:76%;height:76%}
+.n1{color:#fff}.n2{color:#c9f59b}.n3{color:#ffe14d}.n4{color:#ffc2d9}.n5,.n6,.n7,.n8{color:#5c0f0f}
+.pop{animation:pp .2s}@keyframes pp{from{transform:scale(.4)}}
+@media(max-height:560px){header h1{font-size:20px}main{gap:9px}.btn{min-height:38px}.hint{display:none}}
+</style></head><body>
+<main><div class="pad" id="lv"></div><div id="wr"><div id="bd"></div></div><div class="pad"><button class="btn" id="dig">Gali</button><button class="btn" id="flag">Letak bendera</button></div><p class="hint">Nombor tunjuk berapa bom di sekeliling dia. Klik kanan untuk bendera.</p></main>
+<script src="base.js?v=28"></script>
+<script>
+{
+const LV=[['Senang',8,10,10],['Biasa',9,12,17],['Susah',10,13,26]];
+const FL='<svg viewBox="0 0 24 24"><path d="M7 22V3" stroke="#6b3a1e" stroke-width="3" stroke-linecap="round"/><path d="M8 3l13 5-13 6z" fill="#e8372c"/><path d="M3 22h9" stroke="#6b3a1e" stroke-width="3" stroke-linecap="round"/></svg>';
+const BM='<svg viewBox="0 0 24 24"><path d="M12 1v22M1 12h22M4 4l16 16M20 4L4 20" stroke="#1d1a33" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="8" fill="#1d1a33"/><circle cx="9" cy="9" r="2.4" fill="#fff"/></svg>';
+let s,lv=mem.get('bom-lv')??0,mode='dig';
+const G=shell({id:'bom',title:'Minesweeper',scoreName:'Bom',bestName:'Menang',manualBest:true,how:'Gali semua pasir yang selamat. Nombor tunjuk berapa bom ada di sekeliling kotak tu.',
+ start(){s={lv,m:null,o:[],f:[]};draw()},save:()=>s,load(v){s=v;lv=s.lv;draw()}});
+const near=i=>{const[,w,h]=LV[lv],a=i%w,b=Math.floor(i/w),r=[];for(let y=-1;y<2;y++)for(let q=-1;q<2;q++)if((q||y)&&a+q>=0&&a+q<w&&b+y>=0&&b+y<h)r.push((b+y)*w+a+q);return r};
+const num=i=>near(i).filter(j=>s.m.includes(j)).length;
+function size(){
+  const[,w,h]=LV[lv],bx=$('wr'),z=Math.floor(Math.min((bx.clientWidth-18)/w,(bx.clientHeight-22)/h)-3);
+  $('bd').style.cssText=`--z:${Math.max(20,z)}px;grid-template-columns:repeat(${w},auto)`;
+}
+function draw(end,boom){
+  const[,w,h,n]=LV[lv];size();
+  $('lv').innerHTML=LV.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===lv}">${l[0]}</button>`).join('');
+  $('dig').setAttribute('aria-pressed',mode==='dig');$('flag').setAttribute('aria-pressed',mode==='flag');
+  $('bd').innerHTML=Array.from({length:w*h},(_,i)=>{
+    const o=s.o.includes(i),f=s.f.includes(i),m=end&&s.m?.includes(i),v=o?num(i):0;
+    return `<button data-i="${i}" class="${o?'o n'+v:''} ${i===boom?'x':''} ${m||f?'pop':''}" aria-label="${o?v+' bom di sekeliling':f?'Bendera':'Belum digali'}">${m&&!f?BM:f?FL:v||''}</button>`}).join('');
+  $('sc').textContent=n-s.f.length;
+}
+function open(i){
+  const[,w,h,n]=LV[lv];if(s.f.includes(i))return;
+  if(!s.m){const no=new Set([i,...near(i)]),a=[...Array(w*h).keys()].filter(j=>!no.has(j));s.m=[];while(s.m.length<n)s.m.push(a.splice(rnd(a.length),1)[0])}
+  let q=[i];if(s.o.includes(i)){if(near(i).filter(j=>s.f.includes(j)).length!==num(i))return;q=near(i).filter(j=>!s.f.includes(j)&&!s.o.includes(j))}
+  const bad=q.find(j=>s.m.includes(j));
+  if(bad!=null){draw(true,bad);G.beep(90,.6,'sawtooth');G.over('Boom!',{score:false,text:'Terkena bom. Cuba lagi, kali ni guna bendera.'});return}
+  const seen=new Set(s.o);while(q.length){const j=q.pop();if(seen.has(j)||s.f.includes(j))continue;seen.add(j);if(!num(j))q.push(...near(j))}
+  s.o=[...seen];G.beep(380,.05);
+  if(s.o.length===w*h-n){s.f=[...s.m];draw();G.best(G.best()+1);G.party();G.over('Pantai dah selamat!',{score:false,text:`Semua ${n} bom dah dijumpai.`});return}
+  draw();G.keep();
+}
+function flag(i){if(s.o.includes(i))return;s.f=s.f.includes(i)?s.f.filter(j=>j!==i):[...s.f,i];G.beep(560,.05);draw();G.keep()}
+const at=e=>{const i=e.target.closest('[data-i]')?.dataset.i;return G.running&&i!=null?+i:null};
+$('bd').onclick=e=>{const i=at(e);if(i!=null)mode==='flag'&&!s.o.includes(i)?flag(i):open(i)};
+$('bd').oncontextmenu=e=>{e.preventDefault();const i=at(e);if(i!=null)flag(i)};
+$('dig').onclick=()=>{mode='dig';draw()};$('flag').onclick=()=>{mode='flag';draw()};
+$('lv').onclick=e=>{const l=e.target.closest('button')?.dataset.l;if(l==null)return;lv=+l;mem.set('bom-lv',lv);G.fresh()};
+G.boot();new ResizeObserver(()=>{if(s)size()}).observe($('wr'));if(matchMedia('(pointer:coarse)').matches)document.querySelector('.hint').textContent='Nombor tunjuk berapa bom di sekeliling dia.';
+}
+</script></body></html>
