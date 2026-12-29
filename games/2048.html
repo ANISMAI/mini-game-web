@@ -60,7 +60,7 @@ function move(d){
   const g=(r,c)=>s.t.find(t=>t.r===r&&t.c===c)?.v;
   if(s.t.length===16&&!s.t.some(t=>g(t.r+1,t.c)===t.v||g(t.r,t.c+1)===t.v))G.over('Dah penuh!',{text:'Tak ada nombor yang boleh bergabung lagi.'});
 }
-$('un').onclick=()=>{if(!h.length||!G.running)return;Object.assign(s,JSON.parse(h.pop()));wipe();G.score(s.sc);draw();G.keep()};
+$('un').onclick=()=>{if(!h.length||!G.running)return;Object.assign(s,JSON.parse(h.pop()));wipe();s.t.forEach(t=>t.id=++id);G.score(s.sc);draw();G.keep()};
 addEventListener('keydown',e=>{const d=DIR[e.key]||DIR[e.key.toLowerCase()];if(d)move(d)});swipe($('bd'),move);G.boot();
 }
 </script></body></html>

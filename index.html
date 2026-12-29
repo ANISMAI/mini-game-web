@@ -180,7 +180,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script src="battle.js?v=32"></script>
 <script>
 {
-const $=i=>document.getElementById(i),send=m=>window.chrome?.webview?.postMessage(m),V=35;
+const $=i=>document.getElementById(i),send=m=>window.chrome?.webview?.postMessage(m),V=36;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},nf=n=>n.toLocaleString('en-US');
 const bg=c=>`<path d="M0 0h64v64H0z" fill="${c}"/>`;
 const best=k=>()=>{const n=read('hp-'+k+'-best');return n?['Skor terbaik',nf(n)]:0};

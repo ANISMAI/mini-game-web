@@ -13,7 +13,7 @@
 {
 const W=360,H=670,FH=46,GY=596,MAXW=150,HY=150;
 const COL=[['#ff7a59','#d9573a'],['#ffc83d','#dd9f1c'],['#4f8cf0','#336ac9'],['#ff8fb4','#dd6a92'],['#58c9b9','#36a596'],['#b48bf0','#9068d0']];
-let s,cam=0,t0=0;
+let s,cam=0,t0=0,lt=0;
 const G=shell({id:'bangunan',title:'Susun Bangunan',rt:true,how:'Klik atau tekan Space untuk lepaskan tingkat dari kren. Kena tepat-tepat, kalau tak dia terpotong!',
  start(){s={f:[{x:180,w:MAXW}],sc:0,cb:0,st:'hang',y:HY,w:MAXW,cut:[]};cam=0;t0=0},save:()=>({f:s.f,sc:s.sc,cb:s.cb,w:s.w}),load(v){s={...v,st:'hang',y:HY,cut:[]};cam=want();G.score(s.sc)}});
 const {c,x}=G.canvas(W,H);
@@ -43,6 +43,7 @@ function floor(cx,y,w,i){
 }
 const cloud=(a,b,q)=>{x.beginPath();x.arc(a,b,18*q,0,7);x.arc(a+22*q,b-9*q,23*q,0,7);x.arc(a+47*q,b,17*q,0,7);x.rect(a,b,47*q,17*q);x.fill()};
 G.loop(up,t=>{
+  const dt=G.live&&!G.running?0:Math.min(.034,t-lt);lt=t; // Berhenti masa pause, tapi terus jatuh bila game tamat
   const z=Math.min(3.999,cam/900),i=Math.floor(z),k=z-i,g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(SKY[i][0],SKY[i+1][0],k));g.addColorStop(1,mix(SKY[i][1],SKY[i+1][1],k));x.fillStyle=g;x.fillRect(0,0,W,H);
   if(z>2.4){x.globalAlpha=Math.min(1,(z-2.4));for(let j=0;j<40;j++)dot(x,(j*97)%W,(j*61+cam*.1)%H,1+j%3*.6,'#fff');x.globalAlpha=1}
   dot(x,296,120+cam*.12,34,'#fff3b0');
@@ -51,7 +52,7 @@ G.loop(up,t=>{
   const gy=GY+cam;if(gy<H+60){x.fillStyle='#78c95f';x.fillRect(0,gy,W,H);x.fillStyle='#5fb048';x.fillRect(0,gy,W,8);x.fillStyle='#5d6478';x.fillRect(0,gy+30,W,60);x.fillStyle='#ffe14d';for(let j=0;j<7;j++)x.fillRect(j*60+8,gy+52,30,5);
     for(const a of[34,326]){x.fillStyle='#8a5a34';x.fillRect(a-4,gy-26,8,28);dot(x,a,gy-42,21,'#3fa356');dot(x,a-8,gy-49,9,'#5cbf70')}}
   s.f.forEach((f,j)=>{const y=GY-(j+1)*FH+cam;if(y>-FH&&y<H)floor(f.x,y,f.w,j)});
-  s.cut=s.cut.filter(q=>{q.v+=22;q.y+=q.v*.0167;q.r+=q.vr*.0167;x.save();x.translate(q.x,q.y+FH/2);x.rotate(q.r);floor(0,-FH/2,q.w,q.c);x.restore();return q.y<H+80});
+  s.cut=s.cut.filter(q=>{q.v+=1320*dt;q.y+=q.v*dt;q.r+=q.vr*dt;x.save();x.translate(q.x,q.y+FH/2);x.rotate(q.r);floor(0,-FH/2,q.w,q.c);x.restore();return q.y<H+80});
   // Kren
   const hx=s.st==='hang'?swing():s.st==='fall'?s.x:180;
   for(let a=0;a<W;a+=24){x.strokeStyle='#e89b12';x.lineWidth=3;x.beginPath();x.moveTo(a,22);x.lineTo(a+12,40);x.lineTo(a+24,22);x.stroke()}x.fillStyle='#ffc22e';x.fillRect(0,18,W,6);x.fillRect(0,38,W,6);
